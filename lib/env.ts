@@ -1,7 +1,8 @@
 // Checked by hand rather than with a schema library: this file is in every page's bundle, and a validator
 // for seven settings isn't worth tens of kilobytes on a cheap phone.
 type Key = 'NEXT_PUBLIC_SUPABASE_URL' | 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' | 'NEXT_PUBLIC_ROOT_DOMAIN' | 'NEXT_PUBLIC_DEV_GYM_SLUG'
-  | 'NEXT_PUBLIC_VAPID_PUBLIC_KEY' | 'NEXT_PUBLIC_DEV_PAGES' | 'NEXT_PUBLIC_SENTRY_DSN' | 'NEXT_PUBLIC_STATIC_SITE' | 'NEXT_PUBLIC_GYM_SLUG';
+  | 'NEXT_PUBLIC_VAPID_PUBLIC_KEY' | 'NEXT_PUBLIC_DEV_PAGES' | 'NEXT_PUBLIC_SENTRY_DSN' | 'NEXT_PUBLIC_STATIC_SITE' | 'NEXT_PUBLIC_GYM_SLUG'
+  | 'NEXT_PUBLIC_DEMO_GYM_SLUG';
 type Raw = Partial<Record<Key, string | undefined>>;
 
 function urlOrNone(name: string, v: string | undefined): string | undefined {
@@ -33,6 +34,8 @@ export type PublicEnv = {
   staticSite: boolean;
   /** Static host only: the gym a page opens with when the link has no ?gym= and the phone has none saved. */
   defaultGymSlug: string | null;
+  /** The gym the home page's "See the demo gym" opens. No button when unset (it would open "gym not found"). */
+  demoGymSlug: string | null;
 };
 
 export function parsePublicEnv(raw: Raw): PublicEnv {
@@ -53,6 +56,7 @@ export function parsePublicEnv(raw: Raw): PublicEnv {
     sentryDsn: e.NEXT_PUBLIC_SENTRY_DSN || undefined,
     staticSite: e.NEXT_PUBLIC_STATIC_SITE === '1',
     defaultGymSlug: raw.NEXT_PUBLIC_GYM_SLUG?.toLowerCase() || null,
+    demoGymSlug: raw.NEXT_PUBLIC_DEMO_GYM_SLUG?.trim().toLowerCase() || null,
   };
 }
 
@@ -67,4 +71,5 @@ export const env = parsePublicEnv({
   NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
   NEXT_PUBLIC_STATIC_SITE: process.env.NEXT_PUBLIC_STATIC_SITE,
   NEXT_PUBLIC_GYM_SLUG: process.env.NEXT_PUBLIC_GYM_SLUG || undefined,
+  NEXT_PUBLIC_DEMO_GYM_SLUG: process.env.NEXT_PUBLIC_DEMO_GYM_SLUG || undefined,
 });

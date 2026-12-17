@@ -257,3 +257,22 @@ test('invite link used twice says it has expired', async ({ page }) => {
   await page.goto('/hq/reset/');
   await expect(page.getByRole('alert').filter({ hasText: /\S/ })).toHaveText('This link has expired or was already used. Ask a super admin to send a new invite.');
 });
+
+test('gym page shows the gym\'s links with copy and share', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const a = await makeAdmin('maya@gympulse.in', 'super_admin', { enrolled: true, first: true });
+  await hqIn(page, 'maya@gympulse.in', a.secret);
+  await page.goto(`/hq/gyms/?gym=${await gymId('irontemple')}`);
+  const card = page.getByRole('region', { name: 'Gym links' });
+  for (const [label, path] of [['Member app', '/m/'], ['Trainer & front desk app', '/t/'], ['Gym admin portal', '/admin/']] as const) {
+    const row = card.getByRole('group', { name: label });
+    await expect(row.getByTestId('gym-app-link')).toContainText(`irontemple`);
+    await expect(row.getByTestId('gym-app-link')).toContainText(path);
+    await expect(row.getByRole('button', { name: /Share/ })).toBeVisible();
+  }
+  const member = card.getByRole('group', { name: 'Member app' });
+  const url = (await member.getByTestId('gym-app-link').textContent())!;
+  await member.getByRole('button', { name: 'Copy link' }).click();
+  await expect(member.getByRole('button', { name: 'Copied ✓' })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url);
+});

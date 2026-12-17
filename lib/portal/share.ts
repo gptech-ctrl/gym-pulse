@@ -15,3 +15,17 @@ export const checkinUrl = (origin: string, token: string) => `${origin}/m/checki
 
 /** Member app link for this gym (the `gym` query is remembered in a cookie by proxy.ts). */
 export const gymLink = (origin: string, slug: string) => `${origin}/m/?gym=${encodeURIComponent(slug)}`;
+
+export type GymAppLink = { key: 'member' | 'trainer' | 'admin'; label: string; url: string };
+
+/**
+ * The gym's three app links, as GymPulse HQ hands them out. One shared static site (GitHub Pages): this site's
+ * address (`site`, with its path) and ?gym=. A real domain: the gym's own subdomain.
+ */
+export function gymAppLinks(slug: string, o: { staticSite: boolean; rootDomain: string; site: string }): GymAppLink[] {
+  const apps: [GymAppLink['key'], string, string][] = [['member', 'Member app', 'm'], ['trainer', 'Trainer & front desk app', 't'], ['admin', 'Gym admin portal', 'admin']];
+  const s = encodeURIComponent(slug);
+  return apps.map(([key, label, p]) => ({
+    key, label, url: o.staticSite ? `${o.site.replace(/\/+$/, '')}/${p}/?gym=${s}` : `https://${s}.${o.rootDomain}/${p}/`,
+  }));
+}

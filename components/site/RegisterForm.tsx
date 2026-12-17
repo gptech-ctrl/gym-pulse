@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { siteOrigin, withBase } from '@/lib/base-path';
+import { BASE_PATH, withBase } from '@/lib/base-path';
 import Link from 'next/link';
 import { AuthFrame, FormError, NotConnected } from '@/components/auth/AuthFrame';
 import { Button, buttonClass } from '@/components/ui/Button';
@@ -11,12 +11,13 @@ import { env } from '@/lib/env';
 import { normalizePhone } from '@/lib/phone';
 import { invokeFn } from '@/lib/auth/supabase-backend';
 import { callRpc } from '@/lib/data/rpc';
-import { portalUrl, slugify } from '@/lib/site/register';
-import { gymLink } from '@/lib/portal/share';
+import { gymAddress, portalUrl, slugify } from '@/lib/site/register';
 import { useHydrated } from '@/lib/use-hydrated';
 import { isStrongPassword } from '@/supabase/functions/_shared/password.ts';
 import { useFieldErrors } from '@/components/portal/states';
 import { errorCopy } from '@/lib/data/copy';
+
+const addressOf = (slug: string) => gymAddress(slug, { staticSite: env.staticSite, rootDomain: env.rootDomain, basePath: BASE_PATH });
 
 type Check = 'idle' | 'checking' | 'free' | 'taken' | 'invalid';
 
@@ -116,11 +117,11 @@ function Form() {
       <AuthFrame eyebrow="Welcome to GymPulse" title="Your gym account is ready">
         <p className="text-ink2">
           Sign in to your Gym admin portal with your email and password to set up your branches, plans and staff. Members and trainers can
-          sign in once we activate your account; we&apos;ll contact you, or write to support@gympulse.app.
+          sign in straight away during your free trial: add them from the portal. Questions? Write to support@gympulse.app.
         </p>
         <Card>
           <div className="text-sm text-mut">Your gym&apos;s web address</div>
-          <div className="text-lg font-bold break-all">{env.staticSite ? gymLink(siteOrigin(), done).replace(/^https?:\/\//, '') : `${done}.${env.rootDomain}`}</div>
+          <div className="text-lg font-bold break-all">{addressOf(done)}</div>
         </Card>
         <a className={buttonClass('primary', undefined, true)} href={withBase(portalUrl(done, location.hostname, env.rootDomain, env.staticSite))}>Open your portal</a>
       </AuthFrame>
@@ -130,8 +131,8 @@ function Form() {
   const status: Record<Check, string> = {
     idle: '',
     checking: 'Checking…',
-    free: `${address}.${env.rootDomain} is free`,
-    taken: `${address}.${env.rootDomain} is taken. Try another.`,
+    free: `${addressOf(address)} is free`,
+    taken: `${addressOf(address)} is taken. Try another.`,
     invalid: 'Use 3–30 small letters, numbers or hyphens.',
   };
 
@@ -151,7 +152,7 @@ function Form() {
             }}
             aria-describedby="slug-status"
             aria-invalid={check === 'taken' || check === 'invalid'}
-            hint={`Members open it as yourgym.${env.rootDomain}`}
+            hint={`Members open it as ${addressOf('yourgym')}`}
             error={fe.errors.slug}
           />
           <div id="slug-status" aria-live="polite" className={check === 'free' ? 'text-[13px] font-semibold text-grn' : 'text-[13px] font-semibold text-red'}>

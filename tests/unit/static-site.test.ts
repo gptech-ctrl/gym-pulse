@@ -19,6 +19,13 @@ describe('static site (GitHub Pages) settings', () => {
   });
 });
 
+describe('demo gym link', () => {
+  it('only when a demo gym is named, so the button never opens "gym not found"', () => {
+    expect(parsePublicEnv({}).demoGymSlug).toBeNull();
+    expect(parsePublicEnv({ NEXT_PUBLIC_DEMO_GYM_SLUG: ' NewGym ' }).demoGymSlug).toBe('newgym');
+  });
+});
+
 describe('theme before first paint, chosen by the page path', () => {
   const run = (path: string, stored?: [string, string]) => {
     history.replaceState(null, '', path);

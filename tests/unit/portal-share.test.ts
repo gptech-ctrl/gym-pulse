@@ -35,3 +35,20 @@ describe('links under a site path (GitHub Pages /gym-pulse/)', () => {
     expect(checkinUrl('https://gptech-ctrl.github.io/gym-pulse', 't1')).toBe('https://gptech-ctrl.github.io/gym-pulse/m/checkin/?t=t1');
   });
 });
+
+describe('gymAppLinks (the gym\'s links shown to GymPulse HQ)', () => {
+  it('one shared site (GitHub Pages): the site address and path, gym in ?gym=', async () => {
+    const { gymAppLinks } = await import('@/lib/portal/share');
+    expect(gymAppLinks('newgym', { staticSite: true, rootDomain: 'gptech-ctrl.github.io', site: 'https://gptech-ctrl.github.io/gym-pulse' })).toEqual([
+      { key: 'member', label: 'Member app', url: 'https://gptech-ctrl.github.io/gym-pulse/m/?gym=newgym' },
+      { key: 'trainer', label: 'Trainer & front desk app', url: 'https://gptech-ctrl.github.io/gym-pulse/t/?gym=newgym' },
+      { key: 'admin', label: 'Gym admin portal', url: 'https://gptech-ctrl.github.io/gym-pulse/admin/?gym=newgym' },
+    ]);
+  });
+  it('a real domain: the gym\'s own subdomain', async () => {
+    const { gymAppLinks } = await import('@/lib/portal/share');
+    expect(gymAppLinks('flexzone', { staticSite: false, rootDomain: 'gympulse.app', site: 'https://gympulse.app' }).map((l) => l.url)).toEqual([
+      'https://flexzone.gympulse.app/m/', 'https://flexzone.gympulse.app/t/', 'https://flexzone.gympulse.app/admin/',
+    ]);
+  });
+});

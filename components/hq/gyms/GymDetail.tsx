@@ -1,13 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { withBase } from '@/lib/base-path';
+import { useHydrated } from '@/lib/use-hydrated';
+import { siteOrigin, withBase } from '@/lib/base-path';
 import Link from 'next/link';
 import { Card, SectionLabel } from '@/components/ui/Card';
 import { Input, Select, Textarea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Overlay';
 import { Switch } from '@/components/ui/Switch';
 import { useToast } from '@/components/ui/Toast';
+import { CopyLink } from '@/components/pwa/CopyLink';
+import { ShareButton } from '@/components/pwa/ShareButton';
+import { env } from '@/lib/env';
+import { gymAppLinks, type GymAppLink } from '@/lib/portal/share';
 import { useHq } from '@/components/hq/HqAuthGate';
 import { Gated, HqLoaded, StatusPill, day, when } from '@/components/hq/ui';
 import { featureLabel } from '@/lib/portal/errors';
@@ -101,6 +106,8 @@ function Detail({ g, reload }: { g: HqGym; reload: () => void }) {
       {err && <p role="alert" className="m-0 font-semibold text-red">{hqErrorCopy(err)}</p>}
 
       <div className="grid gap-3 lg:grid-cols-2">
+        <GymLinks slug={g.slug} name={g.name} />
+
         <Card className="space-y-2">
           <SectionLabel>Gym admin</SectionLabel>
           <p className="m-0 text-sm">{g.owner ? <>{g.owner.name} · {g.owner.phone}{g.owner.email ? ` · ${g.owner.email}` : ''}</> : '—'}</p>
@@ -225,5 +232,27 @@ function Detail({ g, reload }: { g: HqGym; reload: () => void }) {
         </form>
       </Modal>
     </div>
+  );
+}
+
+/** The gym's app links, to send to the gym: copy, or share (WhatsApp, mail… through the phone's share sheet). */
+function GymLinks({ slug, name }: { slug: string; name: string }) {
+  // Only in the browser: the shared-site address comes from this page's own address.
+  const hydrated = useHydrated();
+  const links: GymAppLink[] = hydrated ? gymAppLinks(slug, { staticSite: env.staticSite, rootDomain: env.rootDomain, site: siteOrigin() }) : [];
+  return (
+    <Card className="space-y-3 lg:col-span-2" role="region" aria-label="Gym links">
+      <SectionLabel>Gym links</SectionLabel>
+      {links.map((l) => (
+        <div key={l.key} role="group" aria-label={l.label} className="space-y-1.5">
+          <div className="text-sm font-bold">{l.label}</div>
+          <div className="break-all rounded-xl bg-tile px-3 py-2 font-mono text-[13px]" data-testid="gym-app-link">{l.url}</div>
+          <div className="flex flex-wrap gap-2">
+            <CopyLink url={l.url} />
+            <ShareButton title={`${name} · ${l.label}`} text={`${name} ${l.label.toLowerCase()}: open this link on your phone.`} url={l.url} />
+          </div>
+        </div>
+      ))}
+    </Card>
   );
 }

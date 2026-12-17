@@ -85,3 +85,22 @@ test('installable: manifest and offline worker belong to the app under the site 
   const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
   expect(new URL(scope).pathname).toBe(`${b}/m/`);
 });
+
+test('register shows the gym\'s real address on the shared site (no subdomains on GitHub Pages)', async ({ page, baseURL }) => {
+  await page.goto('register/');
+  await expect(page.getByText(new RegExp(`Members open it as .*${base(baseURL)}/m/\\?gym=yourgym`))).toBeVisible();
+  await page.getByLabel('Web address').fill('flexzone');
+  await expect(page.getByText(new RegExp(`${base(baseURL)}/m/\\?gym=flexzone is free`))).toBeVisible();
+  await expect(page.getByText(/\.github\.io is free|yourgym\./)).toHaveCount(0);
+});
+
+test('home page has no demo button unless a demo gym is set; "gym not found" leads back to this site', async ({ page, baseURL }) => {
+  const b = base(baseURL);
+  await page.goto('');
+  await expect(page.getByRole('link', { name: 'Register your gym' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'See the demo gym' })).toHaveCount(0); // this build names no demo gym
+  await page.goto('m/?gym=nope');
+  await expect(page.getByText('This gym isn’t on GymPulse')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Go to GymPulse' })).toHaveAttribute('href', `${b}/`);
+  await expect(page.getByRole('link', { name: 'Register your gym' })).toHaveAttribute('href', `${b}/register/`);
+});

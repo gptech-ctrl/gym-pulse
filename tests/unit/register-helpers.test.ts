@@ -23,3 +23,15 @@ describe('portalUrl', () => {
     expect(portalUrl('flexzone', 'gptech-ctrl.github.io', 'gptech-ctrl.github.io', true)).toBe('/admin/signin/?gym=flexzone');
   });
 });
+
+describe('gymAddress (what the register page shows as the gym\'s address)', () => {
+  it('a subdomain on a real domain', async () => {
+    const { gymAddress } = await import('@/lib/site/register');
+    expect(gymAddress('newgym', { staticSite: false, rootDomain: 'gympulse.app', basePath: '' })).toBe('newgym.gympulse.app');
+  });
+  it('one shared GitHub Pages site: the site address, its path and ?gym=', async () => {
+    const { gymAddress } = await import('@/lib/site/register');
+    expect(gymAddress('newgym', { staticSite: true, rootDomain: 'gptech-ctrl.github.io', basePath: '/gym-pulse' })).toBe('gptech-ctrl.github.io/gym-pulse/m/?gym=newgym');
+    expect(gymAddress('newgym', { staticSite: true, rootDomain: 'gptech-ctrl.github.io', basePath: '' })).toBe('gptech-ctrl.github.io/m/?gym=newgym');
+  });
+});

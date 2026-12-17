@@ -12,3 +12,8 @@ export function portalUrl(slug: string, hostname: string, rootDomain: string, sh
   const onRoot = !sharedSite && (hostname === rootDomain || hostname.endsWith(`.${rootDomain}`));
   return onRoot ? `https://${slug}.${rootDomain}/admin/signin/` : `/admin/signin/?gym=${slug}`;
 }
+
+/** The gym's address as people type it: its subdomain, or on one shared static site (GitHub Pages) the ?gym= link. */
+export function gymAddress(slug: string, o: { staticSite: boolean; rootDomain: string; basePath: string }): string {
+  return o.staticSite ? `${o.rootDomain}${o.basePath}/m/?gym=${slug}` : `${slug}.${o.rootDomain}`;
+}

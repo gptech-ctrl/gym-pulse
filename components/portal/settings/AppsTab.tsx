@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Card, SectionLabel } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
+import { CopyLink } from '@/components/pwa/CopyLink';
 import { ShareButton } from '@/components/pwa/ShareButton';
 import { gymLink } from '@/lib/portal/share';
 import { doneText } from '@/components/ui/States';
@@ -65,18 +66,6 @@ function AppCard({ title, color, setColor, theme, setTheme, name }: {
         </div>
       </div>
     </div>
-  );
-}
-
-function CopyLink({ url }: { url: string }) {
-  const [done, setDone] = useState<'copied' | 'failed' | null>(null);
-  return (
-    <>
-      <Button size="sm" variant="line" onClick={() => navigator.clipboard?.writeText(url).then(() => setDone('copied'), () => setDone('failed')) ?? setDone('failed')}>
-        {done === 'copied' ? 'Copied ✓' : 'Copy link'}
-      </Button>
-      {done === 'failed' && <span role="alert" className="self-center text-xs text-red">This browser blocked copying. Select the link above and copy it by hand.</span>}
-    </>
   );
 }
 

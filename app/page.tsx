@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { buttonClass } from '@/components/ui/Button';
+import { env } from '@/lib/env';
 
 export default function SiteHome() {
   return (
@@ -9,7 +10,7 @@ export default function SiteHome() {
       <p className="mt-4 max-w-[560px] text-lg text-mut">Member app, trainer app and Gym admin portal, branded for your gym. No app store, no SMS costs.</p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link href="/register" className={buttonClass('primary')}>Register your gym</Link>
-        <Link href="/m?gym=irontemple" className={buttonClass('line')}>See the demo gym</Link>
+        {env.demoGymSlug && <Link href={`/m/?gym=${encodeURIComponent(env.demoGymSlug)}`} className={buttonClass('line')}>See the demo gym</Link>}
       </div>
       <footer className="mt-20 flex gap-4 text-sm text-mut">
         <Link href="/privacy/" className="underline">Privacy policy</Link>

@@ -32,7 +32,7 @@ to be public and every table is protected by row-level security.
    path in front of every page, file and link.
 2. Make it public (Settings → General → Danger zone → Change visibility).
 3. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
-4. Settings → Secrets and variables → Actions → **Variables** tab → New repository variable, four times:
+4. Settings → Secrets and variables → Actions → **Variables** tab → New repository variable, for each of these:
 
    | Name | Value |
    |---|---|
@@ -40,6 +40,7 @@ to be public and every table is protected by row-level security.
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the **publishable** key (`sb_publishable_…`) or legacy `anon` key. Never the secret / service_role key: the build refuses it. |
    | `NEXT_PUBLIC_GYM_SLUG` | optional: the gym a link without `?gym=` opens, e.g. `irontemple` (step 3 below) |
    | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | optional, the push public key (step 2.4) |
+   | `NEXT_PUBLIC_DEMO_GYM_SLUG` | optional: a gym the home page's "See the demo gym" button opens, e.g. a test gym you registered. No button when unset. |
 
 ## 2. Supabase (once)
 
