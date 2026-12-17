@@ -14,4 +14,7 @@ next-env.d.ts
 # GitHub Pages build output
 /out/
 /.pages-build-aside/
+
+# static site served under /<repo>/ by playwright.static.config.ts
+/.static-serve/
 .DS_Store

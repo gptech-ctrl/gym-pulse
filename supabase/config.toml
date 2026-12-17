@@ -21,34 +21,40 @@ enable_confirmations = false
 [storage]
 enabled = true
 
-[inbucket]
-enabled = true
-port = 54324
-
 [edge_runtime]
 enabled = true
 
 [functions.member-signin]
 verify_jwt = false
+import_map = "./functions/deno.json"
 [functions.member-request-code]
 verify_jwt = false
+import_map = "./functions/deno.json"
 [functions.staff-signin]
 verify_jwt = false
+import_map = "./functions/deno.json"
 [functions.register-gym]
 verify_jwt = false
+import_map = "./functions/deno.json"
 [functions.staff-invite]
 verify_jwt = true
+import_map = "./functions/deno.json"
 [functions.staff-reset]
 verify_jwt = true
+import_map = "./functions/deno.json"
 
 [auth.hook.password_verification_attempt]
 enabled = true
 uri = "pg-functions://postgres/public/hook_password_verification_attempt"
 [functions.send-push]
 verify_jwt = false # checks the service key itself (works with sb_secret_ keys too)
+import_map = "./functions/deno.json"
 [functions.send-reports]
 verify_jwt = false # pg_cron calls it with the service key; it checks the key itself
+import_map = "./functions/deno.json"
 [functions.hq-create-gym]
 verify_jwt = true
+import_map = "./functions/deno.json"
 [functions.hq-invite-admin]
 verify_jwt = true
+import_map = "./functions/deno.json"

@@ -28,16 +28,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      # The apps live at /m/, /t/ and /admin/, so the site must be at the top of the address. GitHub Pages only
-      # does that for a repository named <username>.github.io (others are served under /<repo>/).
-      - name: Check repository name
+      # GitHub Pages serves <owner>.github.io at the top of its address and any other repository under /<repo>/
+      # (this one: https://<owner>.github.io/<repo>/). The build puts that path in front of every page and file.
+      - name: Work out the site path
+        id: site
         run: |
-          want="$(echo '${{ github.repository_owner }}.github.io' | tr '[:upper:]' '[:lower:]')"
-          have="$(echo '${{ github.event.repository.name }}' | tr '[:upper:]' '[:lower:]')"
-          if [ "$have" != "$want" ]; then
-            echo "::error::Name this repository $want (Settings → General → Repository name). GitHub Pages serves other repositories under /$have/, where the app's links don't work."
-            exit 1
-          fi
+          owner="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          repo='${{ github.event.repository.name }}'
+          if [ "$(echo "$repo" | tr '[:upper:]' '[:lower:]')" = "$owner.github.io" ]; then path=''; else path="/$repo"; fi
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+          echo "The site will be at https://$owner.github.io$path/"
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
         with:
@@ -55,6 +55,7 @@ jobs:
           NEXT_PUBLIC_GYM_SLUG: ${{ vars.NEXT_PUBLIC_GYM_SLUG }}
           NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ vars.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
           NEXT_PUBLIC_ROOT_DOMAIN: ${{ github.repository_owner }}.github.io
+          PAGES_BASE_PATH: ${{ steps.site.outputs.path }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

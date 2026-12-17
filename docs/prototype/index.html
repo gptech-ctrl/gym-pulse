@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16181D">
+<title>GymPulse prototype</title>
+<meta name="claude:search" content="Start page of a clickable gym software prototype: open the member app, trainer app or owner web portal, which share one live state in the browser. Shows suggested journeys to try, a light and dark switch and a reset button. Lime and charcoal fitness styling.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+.wrapx{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.app-card{display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:28px;text-decoration:none;color:#fff;min-height:250px;position:relative;overflow:hidden}
+.app-card .bc{font-size:44px}
+.tries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:860px){.apps,.tries{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="root"><div class="wrapx"><div class="bc" style="font-size:56px">GYMPULSE PROTOTYPE</div><p>Loading…</p></div></div>
+<script src="shared.js"></script>
+<script>
+{
+const { esc, IC, svg, themeSeg } = GP;
+const S = new Proxy({}, { get: (t, k) => GP.S[k] });
+function render() {
+  const APPS = [['member.html', 'Member app', 'Aparna R. · installs as a PWA', 'Splash, install, gym-code sign-in, first-time setup, check-in, workout logging, own plan builder, diet, progress, body & lifts, membership & renew, events, notifications, profile.', 'radial-gradient(260px 200px at 100% 0%,rgba(212,255,58,.55),transparent 70%),radial-gradient(240px 220px at 0% 100%,rgba(124,92,255,.7),transparent 70%),#16181D', IC.user],
+    ['trainer.html', 'Trainer app', 'Vishnu M. · installs as a PWA', 'Password sign-in, shift checklist, today, member list with filters and detail, plan builder for any member, events, add member, collect fee, app codes, leave, earnings (later).', 'linear-gradient(135deg,#B9A8FF,#6A4CF0)', IC.users],
+    ['owner.html', 'Owner portal', 'Web · front-desk computer', 'Dashboard, attendance, fees, approvals, members, app codes, retention, leads, announcements, feedback, events, checklists, staff, plans, expenses, reports, branches, settings.', 'linear-gradient(135deg,#FFC59A,#FF7A45)', IC.home]];
+  const TRY = [['Sign in with a code', 'Member: tap the splash, then Request code. Owner → App codes: confirm, Generate, Share. Type the code in the member app.'], ['Check in and train', 'Member: Check in, then log Leg day. The owner dashboard and trainer app update.'], ['Trainer leave', 'Trainer → Profile: request leave. Owner → Approvals: approve. The member gets "Vishnu is on leave, Neethu covers".'], ['Member away', 'Member → Profile: tell my trainer I\'m away. It lands in the trainer\'s notifications and the owner\'s Away & leave.'], ['Renew a plan', 'Member → Membership: Renew. Owner → Approvals: Collect fee, mark paid. The member gets the receipt notice.'], ['Custom plan for anyone', 'Trainer → Plans: search any member, add days and exercises, send. Aparna sees it in My plan.'], ['Leads to members', 'Owner → Leads: move an enquiry to Joined, then Make member and collect the fee.'], ['Holidays', 'Owner → Settings: add a holiday. Members are told and the calendar shows the gym closed.']];
+  return `<div class="wrapx col" style="gap:22px"><div class="row wrap between"><div class="row"><span class="thumb" style="background:#D4FF3A;color:#101114">${svg(IC.dumb, 30, 2.4)}</span><div><div class="bc up" style="font-size:clamp(36px,6vw,60px)">GymPulse prototype</div><div class="mut">${esc(S.gym.name)} · sample data · nothing is sent anywhere</div></div></div><div class="row"><div style="width:230px">${themeSeg()}</div><button class="btn b-line" data-act="reset">Reset all</button></div></div>
+  <div class="apps">${APPS.map(([href, t, sub, d, bg, ic]) => `<a class="app-card" href="${href}" style="background:${bg}"><span class="thumb" style="background:rgba(255,255,255,.18)">${svg(ic, 26)}</span><span class="bc up">${t}</span><span class="sm b" style="opacity:.9">${sub}</span><span class="sm" style="opacity:.85">${d}</span><span class="btn" style="background:#fff;color:#101114;margin-top:auto;align-self:flex-start">Open ${t.toLowerCase()} →</span></a>`).join('')}</div>
+  <div class="card pad"><b>How to run it</b><div class="sm mut" style="margin-top:4px">All three share one live state in this browser. Open them in separate tabs or windows side by side and actions show up in the others straight away. On a phone, the apps fill the screen like the installed app would. Light and dark follow the switch above.</div></div>
+  <div><div class="lbl">THINGS TO TRY</div><div class="tries">${TRY.map(([t, d], i) => `<div class="card pad row" style="align-items:flex-start"><span class="thumb" style="width:36px;height:36px;border-radius:12px;background:#16181D;color:#D4FF3A;font-size:14px">${i + 1}</span><div><b>${t}</b><div class="sm mut">${d}</div></div></div>`).join('')}</div></div>
+  <div class="card pad"><div class="row between"><b>Latest activity</b><a class="sm b" href="owner.html#activity">See all ›</a></div>${S.feed.slice(0, 6).map(f => `<div class="row sm" style="padding:8px 0;border-top:1px solid var(--sep);margin-top:6px"><span class="xs mut" style="width:56px">${esc(f.at)}</span><span class="tag t-l">${esc(f.who)}</span><span class="grow">${esc(f.text)}</span></div>`).join('') || '<div class="sm mut mt">Nothing yet.</div>'}</div>
+  <div class="xs mut">Not in this prototype: real installing (the preview frame blocks it), real WhatsApp messages and online payments (a later release).</div></div>`;
+}
+GP.init(render, {});
+}
+</script>
+</body>
+</html>
