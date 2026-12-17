@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest';
+import { codeMessage, waLink } from '@/lib/portal/share';
+
+describe('waLink', () => {
+  it('uses digits only', () => expect(waLink('+91 98470 00001')).toBe('https://wa.me/919847000001'));
+  it('adds 91 to a bare 10-digit Indian number', () => expect(waLink('9847000001')).toBe('https://wa.me/919847000001'));
+  it('encodes the message', () => expect(waLink('+919847000001', 'Hi & bye')).toBe('https://wa.me/919847000001?text=Hi%20%26%20bye'));
+});
+
+describe('codeMessage', () => {
+  it('names the gym, the code and the link', () => {
+    const m = codeMessage({ gym: 'Iron Temple', name: 'Aparna R.', code: '418203', url: 'https://x.test/m/' });
+    expect(m).toContain('Aparna');
+    expect(m).toContain('418203');
+    expect(m).toContain('Iron Temple');
+    expect(m).toContain('https://x.test/m/');
+  });
+});
+
+import { checkinUrl } from '@/lib/portal/share';
+describe('checkinUrl', () => {
+  it('opens the member check-in screen with the branch token', () =>
+    expect(checkinUrl('https://gym.test', 'ab12')).toBe('https://gym.test/m/checkin/?t=ab12'));
+});
+
+import { gymLink } from '@/lib/portal/share';
+describe('gymLink', () => {
+  it('member app link that remembers the gym', () => expect(gymLink('https://x.test', 'irontemple')).toBe('https://x.test/m/?gym=irontemple'));
+});

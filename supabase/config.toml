@@ -1,0 +1,54 @@
+# Supabase CLI project config (used with `supabase start` / `supabase db reset`).
+project_id = "gympulse"
+
+[api]
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public", "extensions"]
+
+[db]
+port = 54322
+major_version = 17
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/admin/reset/", "http://localhost:3000/t/reset/"]
+enable_signup = false
+
+[auth.email]
+enable_confirmations = false
+
+[storage]
+enabled = true
+
+[inbucket]
+enabled = true
+port = 54324
+
+[edge_runtime]
+enabled = true
+
+[functions.member-signin]
+verify_jwt = false
+[functions.member-request-code]
+verify_jwt = false
+[functions.staff-signin]
+verify_jwt = false
+[functions.register-gym]
+verify_jwt = false
+[functions.staff-invite]
+verify_jwt = true
+[functions.staff-reset]
+verify_jwt = true
+
+[auth.hook.password_verification_attempt]
+enabled = true
+uri = "pg-functions://postgres/public/hook_password_verification_attempt"
+[functions.send-push]
+verify_jwt = false # checks the service key itself (works with sb_secret_ keys too)
+[functions.send-reports]
+verify_jwt = false # pg_cron calls it with the service key; it checks the key itself
+[functions.hq-create-gym]
+verify_jwt = true
+[functions.hq-invite-admin]
+verify_jwt = true

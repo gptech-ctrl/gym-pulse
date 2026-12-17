@@ -1,0 +1,70 @@
+name: Publish web app to GitHub Pages
+
+# Builds the web app as plain files for one gym and publishes it to GitHub Pages.
+# Setup (once): Settings → Pages → Source: "GitHub Actions", and these repository variables in
+# Settings → Secrets and variables → Actions → Variables:
+#   NEXT_PUBLIC_SUPABASE_URL              https://<project-ref>.supabase.co
+#   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY  the publishable (anon) key, never the secret key
+#   NEXT_PUBLIC_GYM_SLUG                  optional: the gym a link without ?gym= opens, e.g. irontemple
+#   NEXT_PUBLIC_VAPID_PUBLIC_KEY          optional, for push notifications
+# See docs/HOSTING-GITHUB-PAGES.md.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # "Run workflow" button: rebuild after changing the gym's name, colours or theme
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # The apps live at /m/, /t/ and /admin/, so the site must be at the top of the address. GitHub Pages only
+      # does that for a repository named <username>.github.io (others are served under /<repo>/).
+      - name: Check repository name
+        run: |
+          want="$(echo '${{ github.repository_owner }}.github.io' | tr '[:upper:]' '[:lower:]')"
+          have="$(echo '${{ github.event.repository.name }}' | tr '[:upper:]' '[:lower:]')"
+          if [ "$have" != "$want" ]; then
+            echo "::error::Name this repository $want (Settings → General → Repository name). GitHub Pages serves other repositories under /$have/, where the app's links don't work."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build static site
+        run: pnpm build:pages
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_GYM_SLUG: ${{ vars.NEXT_PUBLIC_GYM_SLUG }}
+          NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ vars.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
+          NEXT_PUBLIC_ROOT_DOMAIN: ${{ github.repository_owner }}.github.io
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,69 @@
+{
+  "name": "gympulse",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "pnpm sw:build && next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test --trace off",
+    "sw:build": "node scripts/build-sw.mjs",
+    "format": "prettier --write .",
+    "test:db": "bash scripts/db-test.sh",
+    "predev": "pnpm sw:build",
+    "db:types": "node scripts/gen-types.mjs && prettier --write lib/supabase/types.ts",
+    "check:secrets": "node scripts/check-bundle-secrets.ts",
+    "check:functions": "deno check --config supabase/functions/deno.json supabase/functions/*/index.ts",
+    "build:pages": "node scripts/build-pages.mjs",
+    "build:e2e": "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$(node scripts/standin/keys-cli.ts anon) NEXT_PUBLIC_VAPID_PUBLIC_KEY=$(node scripts/standin/keys-cli.ts vapid) NEXT_PUBLIC_DEV_PAGES=1 pnpm build",
+    "standin": "STANDIN_DB=${STANDIN_DB:-gympulse_dev} node scripts/standin/server.ts",
+    "db:reset": "DEMO=${DEMO:-1} bash scripts/db-reset.sh ${DB:-gympulse_dev}",
+    "gym:status": "node scripts/gym-status.ts"
+  },
+  "dependencies": {
+    "@date-fns/tz": "^1.5.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "date-fns": "^4.4.0",
+    "jsqr": "^1.4.0",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "serwist": "^9.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "deno": "^2.9.9",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1",
+    "jsdom": "^31.3.0",
+    "pg": "^8.23.1",
+    "postcss": "^8.5.35",
+    "prettier": "^3.10.3",
+    "qrcode": "^1.5.4",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp",
+      "unrs-resolver"
+    ]
+  }
+}

@@ -9,3 +9,9 @@ public/*/sw.js
 public/*/sw.js.map
 *.tsbuildinfo
 next-env.d.ts
+*.zip
+
+# GitHub Pages build output
+/out/
+/.pages-build-aside/
+.DS_Store

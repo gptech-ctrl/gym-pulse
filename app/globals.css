@@ -1,0 +1,145 @@
+@import 'tailwindcss';
+
+/* Design tokens — BUILD-SPEC §5 (values from docs/prototype/shared.css) */
+:root {
+  color-scheme: light;
+  --bg: #f3f4f7;
+  --glow: radial-gradient(900px 520px at 0% 0%, rgba(212, 255, 58, 0.3), transparent 62%),
+    radial-gradient(760px 620px at 100% 8%, rgba(150, 128, 255, 0.24), transparent 60%),
+    radial-gradient(820px 560px at 40% 100%, rgba(255, 170, 120, 0.18), transparent 62%);
+  --card: #ffffff;
+  --tile: #f3f4f7;
+  --fill: #e8e9ee;
+  --ink: #16181d;
+  --ink2: #3a3c42;
+  --mut: #5f626a;
+  --line: #d5d7dd;
+  --sep: #ecedf1;
+  --pri: #16181d;
+  --onpri: #ffffff;
+  --tint: #ecf9c4;
+  --red: #d70015;
+  --redt: #fde7e9;
+  --ora: #c93400;
+  --orat: #fff0dc;
+  --grn: #1e7734;
+  --grnt: #e3f5e7;
+  --vio: #6544ea;
+  --viot: #eee9ff;
+  --viod: #6544ea; /* violet behind white text, both themes (AA) */
+  --sky: #1f6bb8;
+  --skyt: #e3f1ff;
+  --shadow: 0 6px 24px rgba(22, 24, 29, 0.07);
+  --accent: #16181d; /* gym brand colour per app, set inline by app layouts */
+  --nav-h: 62px;
+}
+html.dark {
+  color-scheme: dark;
+  --bg: #0f1012;
+  --glow: radial-gradient(900px 520px at 0% 0%, rgba(212, 255, 58, 0.1), transparent 62%),
+    radial-gradient(760px 620px at 100% 8%, rgba(124, 92, 255, 0.22), transparent 60%),
+    radial-gradient(820px 560px at 40% 100%, rgba(255, 140, 90, 0.08), transparent 62%);
+  --card: #1b1d21;
+  --tile: #24262b;
+  --fill: #2a2c32;
+  --ink: #f3f4f6;
+  --ink2: #d3d5da;
+  --mut: #9c9fa7;
+  --line: #3b3e45;
+  --sep: #2b2d33;
+  --pri: #d4ff3a;
+  --onpri: #101114;
+  --tint: rgba(212, 255, 58, 0.16);
+  --red: #ff6b6b;
+  --redt: rgba(255, 80, 80, 0.16);
+  --ora: #ffa65c;
+  --orat: rgba(255, 160, 80, 0.16);
+  --grn: #5bd97a;
+  --grnt: rgba(90, 217, 122, 0.15);
+  --vio: #a48cff;
+  --viot: rgba(164, 140, 255, 0.18);
+  --viod: #5b3bd8;
+  --sky: #6cb6ff;
+  --skyt: rgba(108, 182, 255, 0.16);
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-tile: var(--tile);
+  --color-fill: var(--fill);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink2);
+  --color-mut: var(--mut);
+  --color-line: var(--line);
+  --color-sep: var(--sep);
+  --color-pri: var(--pri);
+  --color-onpri: var(--onpri);
+  --color-tint: var(--tint);
+  --color-red: var(--red);
+  --color-redt: var(--redt);
+  --color-ora: var(--ora);
+  --color-orat: var(--orat);
+  --color-grn: var(--grn);
+  --color-grnt: var(--grnt);
+  --color-vio: var(--vio);
+  --color-viot: var(--viot);
+  --color-viod: var(--viod);
+  --color-sky: var(--sky);
+  --color-skyt: var(--skyt);
+  --color-volt: #d4ff3a;
+  --color-brand-ink: #16181d;
+  --color-accent: var(--accent);
+  --shadow-card: var(--shadow);
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-barlow), var(--font-inter), sans-serif;
+  --radius-card: 22px;
+}
+
+@layer base {
+  * { min-width: 0; }
+  html, body { background: var(--bg); }
+  body {
+    margin: 0;
+    font: 15px/1.45 var(--font-sans);
+    color: var(--ink);
+    background: var(--glow), var(--bg);
+    background-attachment: fixed;
+    min-height: 100dvh;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--vio); outline-offset: 2px; }
+  input, select, textarea { font-size: 16px; } /* ≥16px prevents iOS zoom */
+}
+
+@layer components {
+  .bc { font-family: var(--font-display); font-weight: 800; line-height: 1; letter-spacing: 0.005em; text-transform: uppercase; }
+  .g-violet { background: linear-gradient(135deg, #c7b9ff, #7c5cff); }
+  .g-peach { background: linear-gradient(135deg, #ffd9b0, #ff8a5b); }
+  .g-sky { background: linear-gradient(135deg, #c6ecff, #4da8ff); }
+  .g-pink { background: linear-gradient(135deg, #ffc8de, #ff5c9a); }
+  .g-lime { background: linear-gradient(135deg, #b6e83a, #6fbf2a); }
+  .g-ink { background: linear-gradient(135deg, #3a3d47, #16181d); }
+  .hero {
+    color: #fff;
+    background: radial-gradient(260px 180px at 100% 0%, rgba(212, 255, 58, 0.55), transparent 70%),
+      radial-gradient(240px 200px at 0% 100%, rgba(124, 92, 255, 0.65), transparent 70%), #16181d;
+  }
+  .scroll-area { overscroll-behavior: contain; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Reports → PDF: print only the open report, with the gym name and period (SUPER-ADMIN-AND-REPORTS §4.1). */
+@media print {
+  body:has(#report-print) * { visibility: hidden; }
+  body:has(#report-print) #report-print, body:has(#report-print) #report-print * { visibility: visible; }
+  body:has(#report-print) #report-print { position: absolute; inset: 0 auto auto 0; width: 100%; }
+}
