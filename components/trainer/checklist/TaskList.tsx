@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { siteOrigin } from '@/lib/base-path';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { useRouter } from 'next/navigation';
@@ -97,7 +98,7 @@ export function TaskList({ tasks, gymId, day, tz, onChanged }: { tasks: Task[]; 
       )}
       <QrScanner open={qrHelp} onClose={() => setQrHelp(false)} title="Scan the sticker" why="The camera reads the QR sticker on the spot, which shows the gym the task was done there."
         onCode={(text) => {
-          const r = parseStickerQr(text, location.origin);
+          const r = parseStickerQr(text, siteOrigin());
           if (!r.ok) return r.why === 'foreign' ? 'This isn’t one of your gym’s stickers.' : 'That’s not a checklist sticker.';
           setQrHelp(false);
           router.push(`/t/checklist/?qr=${encodeURIComponent(r.token)}`);

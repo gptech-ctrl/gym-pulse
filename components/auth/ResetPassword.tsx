@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { withBase } from '@/lib/base-path';
 import { useRouter } from 'next/navigation';
 import { AuthFrame, FormError } from './AuthFrame';
 import { useAuth } from './AuthGate';
@@ -85,7 +86,7 @@ export function ResetPassword({ first }: { first: boolean }) {
         <Input label="Repeat password" name="again" type="password" autoComplete="new-password" error={field?.name === 'again' ? field.msg : undefined} />
         {expired && (
           <FormError>
-            This link has expired or was already used. <a className="underline" href={`/${APP_PATH[app]}/forgot/`}>Ask for a new link</a>, or sign in with your current password.
+            This link has expired or was already used. <a className="underline" href={withBase(`/${APP_PATH[app]}/forgot/`)}>Ask for a new link</a>, or sign in with your current password.
           </FormError>
         )}
         {error && <FormError>{error}</FormError>}

@@ -20,7 +20,8 @@ export function initialThemeScript(app: AppKind | 'site', gymDefault: ThemePref)
  * Static host version: the page can't be told its app by a server, so the script reads it from the path.
  * Same rules as initialThemeScript: stored choice first, then the gym default (owner app and site: Auto).
  */
-export function initialThemeScriptByPath(defaults: { member: ThemePref; trainer: ThemePref }): string {
-  return `(function(){try{var s=location.pathname.split('/')[1]||'',a=s==='m'?'member':s==='t'?'trainer':s==='admin'?'admin':'site';var d=${JSON.stringify(defaults)}[a]||'auto';var p=localStorage.getItem('gp-theme-'+a);if(p!=='light'&&p!=='dark'&&p!=='auto')p=d;var dark=p==='dark'||(p==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark);}catch(e){}})();`;
+export function initialThemeScriptByPath(defaults: { member: ThemePref; trainer: ThemePref }, base = ''): string {
+  // base: the site's path on its host ('/gym-pulse' on GitHub Pages), taken off before reading the app.
+  return `(function(){try{var b=${JSON.stringify(base)},q=location.pathname;if(b&&q.indexOf(b+'/')===0)q=q.slice(b.length);var s=q.split('/')[1]||'',a=s==='m'?'member':s==='t'?'trainer':s==='admin'?'admin':'site';var d=${JSON.stringify(defaults)}[a]||'auto';var p=localStorage.getItem('gp-theme-'+a);if(p!=='light'&&p!=='dark'&&p!=='auto')p=d;var dark=p==='dark'||(p==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark);}catch(e){}})();`;
 }
 export const THEME_CHANGE_EVENT = 'gp:theme-change';

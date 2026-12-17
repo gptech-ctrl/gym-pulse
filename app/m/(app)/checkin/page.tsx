@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useRef, useState } from 'react';
+import { siteOrigin } from '@/lib/base-path';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { QrScanner } from '@/components/pwa/QrScanner';
@@ -61,7 +62,7 @@ function Checkin() {
   const scanner = (
     <QrScanner open={scan} onClose={() => setScan(false)} title="Scan to check in" why="The camera reads the check-in QR code at the front desk."
       onCode={(text) => {
-        const r = parseCheckinQr(text, location.origin);
+        const r = parseCheckinQr(text, siteOrigin());
         if (!r.ok) return r.why === 'foreign' ? 'This isn’t your gym’s check-in code. Scan the QR at your own gym’s front desk.' : 'That’s not a check-in code. Scan the one at the front desk.';
         setScan(false);
         router.replace(`/m/checkin/?t=${encodeURIComponent(r.token)}`);

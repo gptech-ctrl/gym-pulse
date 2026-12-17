@@ -2,9 +2,12 @@ import type { NextConfig } from 'next';
 
 // GitHub Pages build (scripts/build-pages.mjs): plain files in out/, no server, so no response headers.
 const staticSite = process.env.NEXT_PUBLIC_STATIC_SITE === '1';
+// GitHub Pages serves a repository not named <owner>.github.io under /<repo>/ (set by scripts/build-pages.mjs).
+const basePath = staticSite ? (process.env.NEXT_PUBLIC_BASE_PATH ?? '').replace(/\/+$/, '') : '';
 
 const nextConfig: NextConfig = {
   ...(staticSite ? { output: 'export' as const } : {}),
+  ...(basePath ? { basePath } : {}),
   typedRoutes: false,
   // PWA scopes are /m/, /t/, /admin/ — pages must live inside them, so URLs end in a slash.
   trailingSlash: true,

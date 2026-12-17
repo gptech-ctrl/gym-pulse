@@ -32,7 +32,14 @@ if (slug) {
   const gym = r.ok ? await r.json() : null;
   if (!gym) console.warn(`Warning: default gym "${slug}" wasn't found at ${url} (${r.status} ${r.statusText ?? ''}). Links with ?gym= still work.`);
 }
-console.log(`Building GitHub Pages site${slug ? ` (default gym: ${slug})` : ''}`);
+// GitHub Pages serves <owner>.github.io at the top of its address and every other repository under /<repo>/.
+// PAGES_BASE_PATH is that path ('/gym-pulse'), or empty for a site at the top (the workflow works it out).
+const basePath = (process.env.PAGES_BASE_PATH ?? '').trim().replace(/\/+$/, '').replace(/^(?=[^/])/, '/');
+if (basePath && !/^(\/[A-Za-z0-9._-]+)+$/.test(basePath)) {
+  console.error(`PAGES_BASE_PATH "${basePath}" isn't a plain path like /gym-pulse.`);
+  process.exit(1);
+}
+console.log(`Building GitHub Pages site${basePath ? ` at ${basePath}/` : ''}${slug ? ` (default gym: ${slug})` : ''}`);
 
 const aside = '.pages-build-aside';
 const moved = ['proxy.ts', 'app/healthz', 'app/dev'].filter((p) => existsSync(p));
@@ -45,7 +52,7 @@ try {
   for (const p of moved) renameSync(p, join(aside, p.replaceAll('/', '__')));
   for (const p of pinned) { copyFileSync(p, keep(p)); appendFileSync(p, "\nexport const dynamic = 'force-static';\n"); }
   rmSync('out', { recursive: true, force: true });
-  execSync('pnpm sw:build && next build', { stdio: 'inherit', env: { ...process.env, NEXT_PUBLIC_STATIC_SITE: '1', NEXT_PUBLIC_DEV_PAGES: '' } });
+  execSync('pnpm sw:build && next build', { stdio: 'inherit', env: { ...process.env, NEXT_PUBLIC_STATIC_SITE: '1', NEXT_PUBLIC_DEV_PAGES: '', NEXT_PUBLIC_BASE_PATH: basePath } });
   writeFileSync('out/.nojekyll', ''); // serve the _next/ folder as is
 } finally {
   for (const p of pinned) if (existsSync(keep(p))) copyFileSync(keep(p), p);

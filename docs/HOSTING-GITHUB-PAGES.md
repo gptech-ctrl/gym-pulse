@@ -3,9 +3,14 @@
 The web app (member `/m/`, trainer & desk `/t/`, owner `/admin/`) is built as plain files and published by GitHub
 Pages. All data, sign-in and push stay on your Supabase project. Cost: nothing, no domain needed.
 
-Your site will be at **`https://<github-username>.github.io/`**. Each gym's apps open with its code in the link, for
-example `https://gptech-ctrl.github.io/m/?gym=irontemple`; the phone remembers the gym, so later visits to
-`https://gptech-ctrl.github.io/m/` open the same gym.
+Your site will be at **`https://<github-username>.github.io/<repository>/`**, for this repository
+`https://gptech-ctrl.github.io/gym-pulse/`. Each gym's apps open with its code in the link, for example
+`https://gptech-ctrl.github.io/gym-pulse/m/?gym=irontemple`; the phone remembers the gym, so later visits to
+`https://gptech-ctrl.github.io/gym-pulse/m/` open the same gym.
+
+The examples below use the repository `gym-pulse`. If you rename it, the path changes with it (the workflow works it
+out from the name), and a repository named exactly `<github-username>.github.io` is served at the top of the address
+with no path. Use your own address wherever this guide says `https://gptech-ctrl.github.io/gym-pulse`.
 
 ## What is different from a normal server host
 
@@ -23,10 +28,8 @@ to be public and every table is protected by row-level security.
 
 ## 1. The repository
 
-1. GitHub only serves a site at the top of the address for a repository named exactly
-   **`<github-username>.github.io`**. Rename the repository (Settings → General → Repository name), for example
-   `gym-pulse` → `gptech-ctrl.github.io`. Other names are served under `/<repo>/`, where the app's links break;
-   the workflow stops with an error that says so.
+1. Any repository name works. GitHub serves it under `/<repository>/` (here `/gym-pulse/`) and the build puts that
+   path in front of every page, file and link.
 2. Make it public (Settings → General → Danger zone → Change visibility).
 3. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
 4. Settings → Secrets and variables → Actions → **Variables** tab → New repository variable, four times:
@@ -50,8 +53,8 @@ supabase db push
 
 1. **Extensions:** Database → Extensions → enable `pg_cron` and `pg_net`, then run `supabase db push` again so
    the nightly and push jobs are scheduled.
-2. **Auth** → URL Configuration: Site URL `https://gptech-ctrl.github.io`, Redirect URLs
-   `https://gptech-ctrl.github.io/**`. Email provider on.
+2. **Auth** → URL Configuration: Site URL `https://gptech-ctrl.github.io/gym-pulse/`, Redirect URLs
+   `https://gptech-ctrl.github.io/gym-pulse/**`. Email provider on.
 3. **Edge Functions:**
 
    ```bash
@@ -63,9 +66,9 @@ supabase db push
    (function secrets, Vault secrets). Put the public key in the `NEXT_PUBLIC_VAPID_PUBLIC_KEY` variable.
 
 5. **HQ console** (GymPulse staff): Authentication → Multi-Factor → TOTP enabled; add
-   `https://gptech-ctrl.github.io/hq/reset/` to the redirect URLs; then make the first super admin as in
-   DEPLOY.md → "HQ console, billing and scheduled reports" with `CONSOLE_URL=https://gptech-ctrl.github.io/hq`.
-   The console is at `https://gptech-ctrl.github.io/hq/`. Billing enforcement starts in dry-run (log only).
+   `https://gptech-ctrl.github.io/gym-pulse/hq/reset/` to the redirect URLs; then make the first super admin as in
+   DEPLOY.md → "HQ console, billing and scheduled reports" with `CONSOLE_URL=https://gptech-ctrl.github.io/gym-pulse/hq`.
+   The console is at `https://gptech-ctrl.github.io/gym-pulse/hq/`. Billing enforcement starts in dry-run (log only).
 
 Do **not** run `supabase/seed.sql` or `supabase/seed-demo.sql` on this project: it is the demo gym with a shared demo password.
 
@@ -96,10 +99,11 @@ against your Supabase project:
    ```
 
 5. Now lock the functions to your site. They accept calls from `localhost` only until this is set, so do it after
-   registering. The CORS check and the links in emails use these:
+   registering. The CORS check uses `ROOT_DOMAIN` (the host only, no path); links in emails use `SITE_URL`
+   (the full address, with the path):
 
    ```bash
-   supabase secrets set ROOT_DOMAIN=gptech-ctrl.github.io SITE_URL=https://gptech-ctrl.github.io
+   supabase secrets set ROOT_DOMAIN=gptech-ctrl.github.io SITE_URL=https://gptech-ctrl.github.io/gym-pulse
    ```
 
 ## 4. Publish
@@ -107,10 +111,10 @@ against your Supabase project:
 Push to `main`, or Actions → "Publish web app to GitHub Pages" → Run workflow. It takes about three minutes.
 Then open:
 
-- Members: `https://gptech-ctrl.github.io/m/?gym=irontemple`
-- Trainers & front desk: `https://gptech-ctrl.github.io/t/?gym=irontemple`
-- Gym admin portal: `https://gptech-ctrl.github.io/admin/?gym=irontemple`
-- GymPulse HQ console (your staff only): `https://gptech-ctrl.github.io/hq/`
+- Members: `https://gptech-ctrl.github.io/gym-pulse/m/?gym=irontemple`
+- Trainers & front desk: `https://gptech-ctrl.github.io/gym-pulse/t/?gym=irontemple`
+- Gym admin portal: `https://gptech-ctrl.github.io/gym-pulse/admin/?gym=irontemple`
+- GymPulse HQ console (your staff only): `https://gptech-ctrl.github.io/gym-pulse/hq/`
 
 Share these links (or QR codes of them) with each gym. Email links (invites, password resets) carry `?gym=` too.
 
@@ -122,23 +126,23 @@ Name, colours and logo changes show up straight away; there is nothing to rebuil
 
 | What you see | Fix |
 |---|---|
-| Workflow: "Name this repository …" | Step 1.1 |
 | Workflow warns "default gym … wasn't found" | `NEXT_PUBLIC_GYM_SLUG` is wrong or the gym doesn't exist yet; links with `?gym=` still work |
 | "This gym isn't on GymPulse" | The `?gym=` code in the link is wrong, or the phone has no gym saved yet: open the gym's full link once |
 | Workflow: "looks like a SECRET key" | You pasted the secret key. Use the publishable key. |
 | Sign-in says "Couldn't reach the server" | `ROOT_DOMAIN` secret missing or wrong (step 3.5), or the functions aren't deployed |
-| Email links open the wrong address | `SITE_URL` secret (step 3.5) and Auth URL settings (step 2.2) |
+| Email links open the wrong address, or land on a GitHub 404 | `SITE_URL` secret must include the path, e.g. `https://gptech-ctrl.github.io/gym-pulse` (step 3.5), and the Auth URL settings (step 2.2) |
 | Pages shows 404 | Settings → Pages source must be "GitHub Actions" |
 
 ## Testing the Pages build locally
 
 ```bash
-NEXT_PUBLIC_SUPABASE_URL=… NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=… pnpm build:pages
+NEXT_PUBLIC_SUPABASE_URL=… NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=… PAGES_BASE_PATH=/gym-pulse pnpm build:pages
 ```
 
 ```bash
-cd out && python3 -m http.server 3100
+mkdir -p .static-serve && ln -sfn "$PWD/out" .static-serve/gym-pulse && python3 -m http.server 3100 --directory .static-serve
 ```
 
-Then open `http://localhost:3100/m/?gym=<code>`. Automated check against the local stand-in:
-`pnpm exec playwright test -c playwright.static.config.ts` (after building with the stand-in's URL and key).
+Then open `http://localhost:3100/gym-pulse/m/?gym=<code>`. Automated check against the local stand-in (after building
+with the stand-in's URL and key): `pnpm exec playwright test -c playwright.static.config.ts`. It serves the build under
+`/gym-pulse/` and opens every page as each role; for a build with no path, run it with `STATIC_BASE=`.

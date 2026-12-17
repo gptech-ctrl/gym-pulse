@@ -1,5 +1,6 @@
 'use client';
 
+import { withBase } from '@/lib/base-path';
 import { callRpc } from '@/lib/data/rpc';
 import { env } from '@/lib/env';
 import { APP_PATH, type AppKind } from '@/lib/types';
@@ -24,7 +25,7 @@ export function pushSupport(): PushAvailability {
 
 async function registration(app: AppKind): Promise<ServiceWorkerRegistration | null> {
   const p = APP_PATH[app];
-  return (await navigator.serviceWorker.getRegistration(`/${p}/`)) ?? (await navigator.serviceWorker.register(`/${p}/sw.js`, { scope: `/${p}/` }));
+  return (await navigator.serviceWorker.getRegistration(withBase(`/${p}/`))) ?? (await navigator.serviceWorker.register(withBase(`/${p}/sw.js`), { scope: withBase(`/${p}/`) }));
 }
 
 /** Is this device subscribed for this app (and still allowed)? */

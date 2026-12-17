@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { appPathname } from '@/lib/base-path';
 import { useToast } from '@/components/ui/Toast';
 import { clearDraft, restoreFields, takeDraft } from '@/lib/states/drafts';
 
@@ -11,7 +12,7 @@ import { clearDraft, restoreFields, takeDraft } from '@/lib/states/drafts';
 export function DraftRestorer({ userId }: { userId: string }) {
   const toast = useToast();
   useEffect(() => {
-    const path = `${location.pathname}${location.search}`;
+    const path = `${appPathname()}${location.search}`; // same key expireSession saved it under
     const d = takeDraft(localStorage, path, userId);
     if (!d) return;
     let tries = 0;

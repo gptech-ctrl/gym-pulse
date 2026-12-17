@@ -1,6 +1,7 @@
 'use client';
 
 import { nextFromLocation } from '@/lib/states/expiry';
+import { withBase } from '@/lib/base-path';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AuthFrame } from './AuthFrame';
@@ -47,14 +48,17 @@ export function ChooseContext() {
     options.push({ key: 'here', title: `${label} · ${here.gym_name}`, sub: 'This gym', scope: { gymSlug: slug, branchId: null, view: 'full' } });
   }
   for (const c of session.contexts ?? []) {
-    if (c.slug !== slug) options.push({ key: c.slug, title: `${roleLabel(c.role)} · ${c.gym_name}`, sub: 'Opens that gym', href: `https://${c.slug}.${env.rootDomain}/${APP_PATH[app]}/signin/` });
+    if (c.slug !== slug) options.push({ key: c.slug, title: `${roleLabel(c.role)} · ${c.gym_name}`, sub: 'Opens that gym', href: env.staticSite
+      // One shared static site: the gym travels in ?gym= (no per-gym subdomains on GitHub Pages).
+      ? withBase(`/${APP_PATH[app]}/signin/?gym=${encodeURIComponent(c.slug)}`)
+      : `https://${c.slug}.${env.rootDomain}/${APP_PATH[app]}/signin/` });
   }
 
   if (!options.length) {
     return (
       <AuthFrame title="Nothing to open here">
         <p className="text-mut">This account has no active role at this gym, so there is nowhere to go. The gym admin may have switched it off or moved you to another gym.</p>
-        <a className={buttonClass('primary', undefined, true)} href={`/${APP_PATH[app]}/signin/`}>Sign in with another account</a>
+        <a className={buttonClass('primary', undefined, true)} href={withBase(`/${APP_PATH[app]}/signin/`)}>Sign in with another account</a>
       </AuthFrame>
     );
   }

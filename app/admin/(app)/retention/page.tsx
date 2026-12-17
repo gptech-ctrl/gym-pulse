@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { withBase } from '@/lib/base-path';
 import { BranchChips, Loaded, PageGate, PageHeader } from '@/components/portal/Page';
 import { usePortal, usePortalRpc } from '@/components/portal/PortalContext';
 import { buttonClass } from '@/components/ui/Button';
@@ -99,7 +100,7 @@ function AtRisk({ kind, r, trainers, onChanged }: { kind: Kind; r: Row; trainers
   return (
     <Card className="flex flex-wrap items-center justify-between gap-3 p-3.5">
       <div className="min-w-0">
-        <a className="font-bold" href={`/admin/members/?member=${r.id}`}>{r.name}</a> <span className="text-sm text-mut">· {r.no}</span>
+        <a className="font-bold" href={withBase(`/admin/members/?member=${r.id}`)}>{r.name}</a> <span className="text-sm text-mut">· {r.no}</span>
         <div className="text-sm">{detail(kind, r)} · <span className="text-mut">{r.action}</span></div>
         <div className="text-xs text-mut">{r.trainer ? `Trainer: ${r.trainer}` : 'No trainer'}</div>
       </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
+import { siteOrigin } from '@/lib/base-path';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import QRCode from 'qrcode';
@@ -49,7 +50,7 @@ function StickerCard({ s }: { s: Sticker }) {
   const { gymName } = usePortal();
   const [svg, setSvg] = useState('');
   useEffect(() => {
-    QRCode.toString(`${location.origin}/t/checklist/?qr=${encodeURIComponent(s.qr_token)}`, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }).then(setSvg);
+    QRCode.toString(`${siteOrigin()}/t/checklist/?qr=${encodeURIComponent(s.qr_token)}`, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }).then(setSvg);
   }, [s.qr_token]);
   return (
     <div className="break-inside-avoid rounded-2xl border border-sep bg-card p-3 text-center">

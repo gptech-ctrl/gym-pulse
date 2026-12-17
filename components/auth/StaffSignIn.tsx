@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { withBase } from '@/lib/base-path';
 import { useRouter } from 'next/navigation';
 import { AuthFrame, ExpiredNotice, FormError, LegalLinks, NotConnected } from './AuthFrame';
 import { nextFromLocation, nextParam } from '@/lib/states/expiry';
@@ -94,9 +95,9 @@ function StaffSignInForm({ title, initialPhone }: StaffProps) {
         {error && <FormError>{error}</FormError>}
         <Button type="submit" block disabled={busy || !hydrated}>{busy ? 'Signing in…' : 'Sign in'}</Button>
       </form>
-      <a className="flex min-h-11 items-center justify-center text-sm font-bold underline" href={`${base}forgot/`}>Forgot password?</a>
-      <a className="text-center text-sm text-mut" href="/m/signin/">Member? Sign in with your gym code ›</a>
-      {app === 'admin' && <a className="text-center text-sm text-mut" href="/register/">New gym? Register your gym · 14-day free trial</a>}
+      <a className="flex min-h-11 items-center justify-center text-sm font-bold underline" href={withBase(`${base}forgot/`)}>Forgot password?</a>
+      <a className="text-center text-sm text-mut" href={withBase('/m/signin/')}>Member? Sign in with your gym code ›</a>
+      {app === 'admin' && <a className="text-center text-sm text-mut" href={withBase('/register/')}>New gym? Register your gym · 14-day free trial</a>}
       <Card pad={false}><InstallRow /></Card>
       <LegalLinks />
     </AuthFrame>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { withBase } from '@/lib/base-path';
 import { cn } from '@/lib/cn';
 import { explainLoad } from '@/lib/data/copy';
 import { buttonClass } from './Button';
@@ -55,7 +56,7 @@ export function NoAccessState({ home, who = 'the gym admin' }: { home: string; w
       <div className="font-extrabold text-ink">Your account can&apos;t open this page</div>
       <div className="mt-1 text-sm text-mut">It needs a permission your role doesn&apos;t have. Ask {who} to give it to you if you need it.</div>
       <div className="mt-3 flex flex-wrap justify-center gap-2">
-        <a className={buttonClass('primary', 'sm')} href={home}>Go to the home page</a>
+        <a className={buttonClass('primary', 'sm')} href={withBase(home)}>Go to the home page</a>
       </div>
     </div>
   );

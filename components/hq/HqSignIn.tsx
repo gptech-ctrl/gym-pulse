@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { withBase } from '@/lib/base-path';
 import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
@@ -32,7 +33,7 @@ export function HqSignIn() {
           void hqRpc('hq_log_signin_failed', { p_email: email.trim() });
           return setErr(navigator.onLine ? 'That email and password don’t match an HQ account.' : "You're offline. Connect and try again.");
         }
-        location.replace('/hq/');
+        location.replace(withBase('/hq/'));
       }}>
         <Input label="Email" type="email" autoComplete="username" value={email} onChange={(e) => { setEmail(e.target.value); setErr(null); }} />
         <Input label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => { setPassword(e.target.value); setErr(null); }} />

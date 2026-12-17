@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { withBase } from '@/lib/base-path';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/components/auth/AuthGate';
@@ -238,7 +239,7 @@ function SignOut() {
   return (
     <>
     <p className="text-center text-xs text-mut">
-      <a href="/privacy/" className="underline">Privacy policy</a> · <a href="/terms/" className="underline">Terms</a> · Ask the gym for a copy of your data or to delete it.
+      <a href={withBase('/privacy/')} className="underline">Privacy policy</a> · <a href={withBase('/terms/')} className="underline">Terms</a> · Ask the gym for a copy of your data or to delete it.
     </p>
     <Button variant="line" block onClick={() => void signOutAndLeave(app)}>Sign out</Button>
     </>

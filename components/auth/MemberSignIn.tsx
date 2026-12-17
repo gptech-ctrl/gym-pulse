@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { withBase } from '@/lib/base-path';
 import { useRouter } from 'next/navigation';
 import { AuthFrame, ExpiredNotice, FormError, LegalLinks, NotConnected } from './AuthFrame';
 import { nextFromLocation } from '@/lib/states/expiry';
@@ -112,7 +113,7 @@ function MemberSignInForm({ gymShort }: Props) {
       <AuthFrame title="Open as">
         <p className="text-mut">You&apos;re a member and on the team here. Switch any time.</p>
         <Button block onClick={() => router.replace(nextFromLocation('member'))}>Open as member · my workouts, diet, payments</Button>
-        <a className={buttonClass('soft', undefined, true)} href={`/t/signin/?phone=${encodeURIComponent(normalizePhone(phone) ?? phone)}`}>
+        <a className={buttonClass('soft', undefined, true)} href={withBase(`/t/signin/?phone=${encodeURIComponent(normalizePhone(phone) ?? phone)}`)}>
           Open trainer app · sign in with your password
         </a>
       </AuthFrame>
@@ -140,7 +141,7 @@ function MemberSignInForm({ gymShort }: Props) {
       </form>
       <p className="text-center text-xs text-mut">You stay signed in on this phone.</p>
       <Button variant="ghost" onClick={() => setAskOpen(true)}>Don&apos;t have a code? Ask the gym</Button>
-      <a className="text-center text-sm font-bold" href="/t/signin/">Trainer or staff? Sign in with a password ›</a>
+      <a className="text-center text-sm font-bold" href={withBase('/t/signin/')}>Trainer or staff? Sign in with a password ›</a>
       <Card pad={false}><InstallRow /></Card>
       <LegalLinks />
       <AskForCode open={askOpen} onClose={() => setAskOpen(false)} initialPhone={phone} />

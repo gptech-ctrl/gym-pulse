@@ -27,3 +27,11 @@ import { gymLink } from '@/lib/portal/share';
 describe('gymLink', () => {
   it('member app link that remembers the gym', () => expect(gymLink('https://x.test', 'irontemple')).toBe('https://x.test/m/?gym=irontemple'));
 });
+
+describe('links under a site path (GitHub Pages /gym-pulse/)', () => {
+  it('keep the path between the host and the app', async () => {
+    const { checkinUrl, gymLink } = await import('@/lib/portal/share');
+    expect(gymLink('https://gptech-ctrl.github.io/gym-pulse', 'irontemple')).toBe('https://gptech-ctrl.github.io/gym-pulse/m/?gym=irontemple');
+    expect(checkinUrl('https://gptech-ctrl.github.io/gym-pulse', 't1')).toBe('https://gptech-ctrl.github.io/gym-pulse/m/checkin/?t=t1');
+  });
+});

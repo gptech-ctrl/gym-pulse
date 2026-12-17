@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { withBase } from '@/lib/base-path';
 import { AuthFrame, FormError } from './AuthFrame';
 import { useAuth } from './AuthGate';
 import { authErrorCopy } from '@/lib/auth/copy';
@@ -29,7 +30,7 @@ export function ForgotPassword() {
   const [sent, setSent] = useState(false);
   return (
     <AuthFrame title="Reset password">
-      <a className="text-sm font-bold" href={`/${APP_PATH[app]}/signin/`}>‹ Back to sign in</a>
+      <a className="text-sm font-bold" href={withBase(`/${APP_PATH[app]}/signin/`)}>‹ Back to sign in</a>
       {sent ? (
         <Card className="space-y-1 bg-grnt">
           <div className="font-bold">If that email has an account, a reset link is on its way.</div>

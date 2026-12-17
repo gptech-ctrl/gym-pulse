@@ -1,6 +1,7 @@
 'use client';
 
 import { buttonClass } from '@/components/ui/Button';
+import { siteOrigin } from '@/lib/base-path';
 import { usePortal } from '@/components/portal/PortalContext';
 import { ShareButton } from '@/components/pwa/ShareButton';
 import { codeMessage, gymLink, waLink } from '@/lib/portal/share';
@@ -14,8 +15,8 @@ export function NewCode({ code, name, phone, children }: { code: string; name: s
       <div className="bc text-[32px] tracking-[.2em]" data-testid="new-code">{code}</div>
       <div className="flex flex-wrap gap-2">
         <a className={buttonClass('whatsapp', 'sm')} target="_blank" rel="noreferrer"
-          href={waLink(phone, codeMessage({ gym: gymName, name, code, url: gymLink(location.origin, slug) }))}>Share on WhatsApp</a>
-        <ShareButton title="Your app code" text={codeMessage({ gym: gymName, name, code, url: gymLink(location.origin, slug) })} phone={phone} />
+          href={waLink(phone, codeMessage({ gym: gymName, name, code, url: gymLink(siteOrigin(), slug) }))}>Share on WhatsApp</a>
+        <ShareButton title="Your app code" text={codeMessage({ gym: gymName, name, code, url: gymLink(siteOrigin(), slug) })} phone={phone} />
         {children}
       </div>
     </div>

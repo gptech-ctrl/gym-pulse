@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { withBase } from '@/lib/base-path';
 import { useRouter } from 'next/navigation';
 import { BranchChips, Loaded, PageGate, PageHeader } from '@/components/portal/Page';
 import { usePortal, usePortalRpc } from '@/components/portal/PortalContext';
@@ -108,7 +109,7 @@ function Leads() {
                       {l.stage === 'joined' && !l.member_id && can(session, 'members') && (
                         <Button size="sm" onClick={() => setConverting({ id: l.id, name: l.name, phone: l.phone, gender: l.gender, goal: l.goal, branch_id: l.branch_id })}>Make member</Button>
                       )}
-                      {l.member_id && <a className={buttonClass('ghost', 'sm')} href={`/admin/members/?member=${l.member_id}`}>Member {l.member_no}</a>}
+                      {l.member_id && <a className={buttonClass('ghost', 'sm')} href={withBase(`/admin/members/?member=${l.member_id}`)}>Member {l.member_no}</a>}
                       {l.stage !== 'lost' && !l.member_id && <Button size="sm" variant="ghost" onClick={() => move(l, 'lost')}>Lost</Button>}
                       {l.stage === 'lost' && <Button size="sm" variant="ghost" onClick={() => move(l, 'contacted')}>Reopen</Button>}
                     </div>

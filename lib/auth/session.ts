@@ -1,6 +1,7 @@
 'use client';
 
 import { forgetReads } from '@/lib/data/read-cache';
+import { withBase } from '@/lib/base-path';
 import { useCallback, useEffect, useState } from 'react';
 import { env } from '@/lib/env';
 import { clearUserCaches } from '@/lib/pwa/register';
@@ -54,7 +55,7 @@ export async function signOut(app: AppKind) {
  */
 export async function signOutAndLeave(app: AppKind) {
   await signOut(app);
-  location.replace(`/${APP_PATH[app]}/signin/`);
+  location.replace(withBase(`/${APP_PATH[app]}/signin/`));
 }
 
 export type SessionState = { status: 'loading' } | { status: 'none' } | { status: 'ready'; session: Session };

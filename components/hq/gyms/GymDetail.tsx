@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { withBase } from '@/lib/base-path';
 import Link from 'next/link';
 import { Card, SectionLabel } from '@/components/ui/Card';
 import { Input, Select, Textarea } from '@/components/ui/Field';
@@ -72,14 +73,14 @@ function Detail({ g, reload }: { g: HqGym; reload: () => void }) {
     const r = await hqRpc<{ slug: string }>('hq_start_support', { p_gym: g.id });
     if (!r.ok) { setErr(r.error); return; }
     // A different app (the gym admin portal): a full page load, same tab, so the support flag in sessionStorage carries over.
-    location.assign(new URL(`/admin/?gym=${encodeURIComponent(r.data.slug)}&support=1`, location.origin).href);
+    location.assign(new URL(withBase(`/admin/?gym=${encodeURIComponent(r.data.slug)}&support=1`), location.origin).href);
   }
 
   async function resetPassword() {
     const r = await hqRpc<{ email: string; slug: string }>('hq_reset_owner_password', { p_gym: g.id });
     if (!r.ok) { setErr(r.error); return; }
     const { error } = await supabaseHq().auth.resetPasswordForEmail(r.data.email, {
-      redirectTo: `${location.origin}/admin/reset/?gym=${encodeURIComponent(r.data.slug)}`,
+      redirectTo: `${location.origin}${withBase(`/admin/reset/?gym=${encodeURIComponent(r.data.slug)}`)}`,
     });
     if (error) { setErr('server'); return; }
     toast({ text: `Reset link sent to ${r.data.email}` });

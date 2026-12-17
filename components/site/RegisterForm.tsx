@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { siteOrigin, withBase } from '@/lib/base-path';
 import Link from 'next/link';
 import { AuthFrame, FormError, NotConnected } from '@/components/auth/AuthFrame';
 import { Button, buttonClass } from '@/components/ui/Button';
@@ -11,6 +12,7 @@ import { normalizePhone } from '@/lib/phone';
 import { invokeFn } from '@/lib/auth/supabase-backend';
 import { callRpc } from '@/lib/data/rpc';
 import { portalUrl, slugify } from '@/lib/site/register';
+import { gymLink } from '@/lib/portal/share';
 import { useHydrated } from '@/lib/use-hydrated';
 import { isStrongPassword } from '@/supabase/functions/_shared/password.ts';
 import { useFieldErrors } from '@/components/portal/states';
@@ -118,9 +120,9 @@ function Form() {
         </p>
         <Card>
           <div className="text-sm text-mut">Your gym&apos;s web address</div>
-          <div className="text-lg font-bold">{done}.{env.rootDomain}</div>
+          <div className="text-lg font-bold break-all">{env.staticSite ? gymLink(siteOrigin(), done).replace(/^https?:\/\//, '') : `${done}.${env.rootDomain}`}</div>
         </Card>
-        <a className={buttonClass('primary', undefined, true)} href={portalUrl(done, location.hostname, env.rootDomain)}>Open your portal</a>
+        <a className={buttonClass('primary', undefined, true)} href={withBase(portalUrl(done, location.hostname, env.rootDomain, env.staticSite))}>Open your portal</a>
       </AuthFrame>
     );
   }
@@ -164,7 +166,7 @@ function Form() {
         <label className="flex min-h-11 items-center gap-3 text-sm">
           <input type="checkbox" name="agree" className="size-5 accent-[var(--vio)]" />
           <span>
-            I agree to the <a className="font-bold underline" href="/terms/">terms</a> and <a className="font-bold underline" href="/privacy/">privacy policy</a>
+            I agree to the <a className="font-bold underline" href={withBase('/terms/')}>terms</a> and <a className="font-bold underline" href={withBase('/privacy/')}>privacy policy</a>
           </span>
         </label>
         {fe.has && <FormError>Check the highlighted fields above.</FormError>}

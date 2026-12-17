@@ -19,4 +19,7 @@ describe('portalUrl', () => {
   it('uses ?gym= anywhere else (localhost, previews)', () => {
     expect(portalUrl('flexzone', 'localhost', 'gympulse.app')).toBe('/admin/signin/?gym=flexzone');
   });
+  it('one shared static site (GitHub Pages) has no gym subdomains: ?gym= even on its own host', () => {
+    expect(portalUrl('flexzone', 'gptech-ctrl.github.io', 'gptech-ctrl.github.io', true)).toBe('/admin/signin/?gym=flexzone');
+  });
 });

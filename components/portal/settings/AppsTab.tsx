@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { siteOrigin } from '@/lib/base-path';
 import QRCode from 'qrcode';
 import { Button } from '@/components/ui/Button';
 import { Card, SectionLabel } from '@/components/ui/Card';
@@ -83,7 +84,7 @@ function ShareCard({ d }: { d: SettingsData }) {
   const [url, setUrl] = useState('');
   const [svg, setSvg] = useState('');
   useEffect(() => {
-    const u = gymLink(location.origin, d.gym.slug);
+    const u = gymLink(siteOrigin(), d.gym.slug);
     QRCode.toString(u, { type: 'svg', margin: 1 }).then((s) => { setUrl(u); setSvg(s); });
   }, [d.gym.slug]);
   return (

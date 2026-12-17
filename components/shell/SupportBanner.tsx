@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { withBase } from '@/lib/base-path';
 import { usePathname } from 'next/navigation';
 import type { Session } from '@/lib/auth/backend';
 import { timeLabel } from '@/lib/dates';
@@ -21,7 +22,7 @@ export function SupportBanner({ session }: { session: Session }) {
       <button type="button" className="shrink-0 font-bold underline" onClick={async () => {
         await hqRpc('hq_end_support');
         setSupportView(false);
-        location.replace('/hq/gyms/');
+        location.replace(withBase('/hq/gyms/'));
       }}>End support view</button>
     </div>
   );

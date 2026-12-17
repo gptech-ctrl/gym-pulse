@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { withBase } from '@/lib/base-path';
 
 // Self-contained styles: this page must look right even when no CSS file is cached (offline, after a deploy).
 const S = {
@@ -35,7 +36,7 @@ export function MemberOffline({ appName }: { appName: string }) {
       </ul>
       {still && <p role="status" style={S.note}>Still offline. Check Wi-Fi or mobile data, then try again.</p>}
       <button type="button" style={S.btn} onClick={() => (navigator.onLine ? location.reload() : setStill(true))}>Try again</button>
-      <a href="/m/" style={S.link}>Go to Home</a>
+      <a href={withBase('/m/')} style={S.link}>Go to Home</a>
     </main>
   );
 }

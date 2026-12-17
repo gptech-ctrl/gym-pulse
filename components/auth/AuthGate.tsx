@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
+import { appPathname, withBase } from '@/lib/base-path';
 import { setSupportView } from '@/lib/supabase/client';
 import { PORTAL_ROLES, type Session } from '@/lib/auth/backend';
 import { isSigningOut, signOut, useSession } from '@/lib/auth/session';
@@ -48,8 +49,8 @@ export function AuthGate({ app, slug, gym, children }: { app: AppKind; slug: str
   // Full navigation, not router.replace: offline, a client-side transition can't fetch the next page's data,
   // while a document request is answered by the service worker (cached sign-in page or the offline page).
   useEffect(() => {
-    if (s.status === 'none') location.replace(`${base}signin/${isSigningOut() ? '' : nextParam(base, location.pathname + location.search)}`);
-    else if (mustReset) location.replace(`${base}reset/?first=1`);
+    if (s.status === 'none') location.replace(withBase(`${base}signin/${isSigningOut() ? '' : nextParam(base, appPathname() + location.search)}`));
+    else if (mustReset) location.replace(withBase(`${base}reset/?first=1`));
   }, [s.status, mustReset, base]);
 
   // The server said the session is over (token revoked or expired): keep what was typed, sign in again, come back.
@@ -89,7 +90,7 @@ function NoPortalAccess() {
     <main className="mx-auto flex max-w-[440px] flex-col gap-4 px-6 pt-24 text-center">
       <h1 className="bc text-[34px]">This account doesn&apos;t have portal access</h1>
       <p className="text-mut">The Gym admin portal is for gym admins, managers and the front desk. Your work is in the trainer app.</p>
-      <a className={buttonClass('primary', undefined, true)} href="/t/">Open the trainer app</a>
+      <a className={buttonClass('primary', undefined, true)} href={withBase('/t/')}>Open the trainer app</a>
     </main>
   );
 }

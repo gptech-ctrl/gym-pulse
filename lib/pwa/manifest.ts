@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { withBase } from '@/lib/base-path';
 import { APP_PATH, type AppKind, type GymPublic } from '@/lib/types';
 
 type Manifest = MetadataRoute.Manifest & { id: string; display_override?: string[] };
@@ -42,27 +43,27 @@ export function buildManifest(app: AppKind, gym: GymPublic): Manifest {
   const color = appColor(app, gym);
   const name = app === 'member' ? gym.name : `${baseName(gym)} ${meta.suffix}`;
   return {
-    id: `/${p}/?gym=${gym.slug}`,
+    id: withBase(`/${p}/?gym=${gym.slug}`),
     name,
     short_name: baseName(gym),
     description: meta.description,
-    start_url: `/${p}/?source=pwa`,
-    scope: `/${p}/`,
+    start_url: withBase(`/${p}/?source=pwa`),
+    scope: withBase(`/${p}/`),
     display: 'standalone',
     display_override: ['standalone', 'minimal-ui'],
     orientation: meta.orientation,
     theme_color: color,
     background_color: color,
     icons: [
-      { src: `/icons/${p}/192.png`, sizes: '192x192', type: 'image/png' },
-      { src: `/icons/${p}/512.png`, sizes: '512x512', type: 'image/png' },
-      { src: `/icons/${p}/512-maskable.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: withBase(`/icons/${p}/192.png`), sizes: '192x192', type: 'image/png' },
+      { src: withBase(`/icons/${p}/512.png`), sizes: '512x512', type: 'image/png' },
+      { src: withBase(`/icons/${p}/512-maskable.png`), sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
-    shortcuts: meta.shortcuts.map(([n, url]) => ({ name: n, url })),
+    shortcuts: meta.shortcuts.map(([n, url]) => ({ name: n, url: withBase(url) })),
     // Generic demo-gym screens (public/screenshots, made by tests/e2e/zz-screenshots.spec.ts).
     screenshots: [
-      { src: `/screenshots/${p}-narrow.png`, sizes: '786x1704', type: 'image/png', form_factor: 'narrow', label: meta.shots[0] },
-      { src: `/screenshots/${p}-wide.png`, sizes: '1280x800', type: 'image/png', form_factor: 'wide', label: meta.shots[1] },
+      { src: withBase(`/screenshots/${p}-narrow.png`), sizes: '786x1704', type: 'image/png', form_factor: 'narrow', label: meta.shots[0] },
+      { src: withBase(`/screenshots/${p}-wide.png`), sizes: '1280x800', type: 'image/png', form_factor: 'wide', label: meta.shots[1] },
     ],
   };
 }

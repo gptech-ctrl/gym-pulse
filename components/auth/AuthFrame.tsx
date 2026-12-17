@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { withBase } from '@/lib/base-path';
 
 /** Phone-first column for sign-in screens: safe areas, big condensed heading. */
 export function AuthFrame({ eyebrow, title, children }: { eyebrow?: string; title: React.ReactNode; children: React.ReactNode }) {
@@ -39,7 +40,7 @@ export function FormError({ children }: { children: React.ReactNode }) {
 export function LegalLinks() {
   return (
     <p className="text-center text-xs text-mut">
-      <a href="/privacy/" className="underline">Privacy policy</a> · <a href="/terms/" className="underline">Terms</a>
+      <a href={withBase('/privacy/')} className="underline">Privacy policy</a> · <a href={withBase('/terms/')} className="underline">Terms</a>
     </p>
   );
 }

@@ -4,8 +4,11 @@ export function slugify(name: string): string {
   return s.length >= 2 ? s : '';
 }
 
-/** Where the new owner signs in: their subdomain on the real domain, ?gym= on localhost and previews. */
-export function portalUrl(slug: string, hostname: string, rootDomain: string): string {
-  const onRoot = hostname === rootDomain || hostname.endsWith(`.${rootDomain}`);
+/**
+ * Where the new owner signs in: their subdomain on the real domain, ?gym= on localhost and previews, and always
+ * ?gym= on one shared static site (GitHub Pages has no per-gym subdomains).
+ */
+export function portalUrl(slug: string, hostname: string, rootDomain: string, sharedSite = false): string {
+  const onRoot = !sharedSite && (hostname === rootDomain || hostname.endsWith(`.${rootDomain}`));
   return onRoot ? `https://${slug}.${rootDomain}/admin/signin/` : `/admin/signin/?gym=${slug}`;
 }

@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import { HqPwa } from '@/components/hq/HqPwa';
+import { withBase } from '@/lib/base-path';
 
 export const metadata: Metadata = {
   title: { default: 'GymPulse HQ', template: '%s · GymPulse HQ' },
   description: 'GymPulse super admin console',
-  manifest: '/hq/manifest.webmanifest',
+  manifest: withBase('/hq/manifest.webmanifest'),
   robots: { index: false, follow: false },
-  icons: { icon: [{ url: '/icons/hq/192.png', sizes: '192x192', type: 'image/png' }], apple: [{ url: '/icons/hq/180.png', sizes: '180x180' }] },
+  icons: { icon: [{ url: withBase('/icons/hq/192.png'), sizes: '192x192', type: 'image/png' }], apple: [{ url: withBase('/icons/hq/180.png'), sizes: '180x180' }] },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#101114' };
 

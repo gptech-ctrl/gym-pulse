@@ -1,5 +1,6 @@
 'use client';
 
+import { withBase } from '@/lib/base-path';
 import { APP_PATH, type AppKind } from '@/lib/types';
 
 /**
@@ -9,7 +10,7 @@ import { APP_PATH, type AppKind } from '@/lib/types';
 export async function registerServiceWorker(app: AppKind, onUpdate: (apply: () => void) => void): Promise<ServiceWorkerRegistration | null> {
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return null;
   const p = APP_PATH[app];
-  const reg = await navigator.serviceWorker.register(`/${p}/sw.js`, { scope: `/${p}/` });
+  const reg = await navigator.serviceWorker.register(withBase(`/${p}/sw.js`), { scope: withBase(`/${p}/`) });
 
   const apply = () => {
     const waiting = reg.waiting;

@@ -1,5 +1,6 @@
 import { APP_PATH, type AppKind } from '@/lib/types';
 import { saveDraft, snapshotFields } from './drafts';
+import { appPathname, withBase } from '@/lib/base-path';
 
 /** Where to go after signing in: the `next` page if it's a page of this app (never another site or an auth page). */
 export function safeNext(app: AppKind, next: string | null | undefined): string {
@@ -32,12 +33,12 @@ let expiring = false;
 export async function expireSession(app: AppKind, signOut: (app: AppKind) => Promise<void>) {
   if (expiring) return;
   expiring = true;
-  const path = `${location.pathname}${location.search}`;
+  const path = `${appPathname()}${location.search}`;
   try {
     const root = document.querySelector('main') ?? document.body;
     saveDraft(localStorage, { path, userId: cachedUserId(app), at: Date.now(), fields: snapshotFields(root) });
   } catch { /* storage full or blocked: still sign out */ }
   await signOut(app).catch(() => undefined);
   const base = `/${APP_PATH[app]}/`;
-  location.replace(`${base}signin/?expired=1${nextParam(base, path).replace('?', '&')}`);
+  location.replace(withBase(`${base}signin/?expired=1${nextParam(base, path).replace('?', '&')}`));
 }

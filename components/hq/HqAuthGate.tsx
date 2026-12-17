@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { withBase } from '@/lib/base-path';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Field';
@@ -25,7 +26,7 @@ export const useHqCan = (p: HqPerm) => useHq().can(p);
 export async function hqSignOut(reason?: 'idle' | 'expired') {
   await hqRpc('hq_session_end').catch(() => undefined);
   await supabaseHq().auth.signOut({ scope: 'local' }).catch(() => undefined);
-  location.replace(`/hq/signin/${reason ? `?ended=${reason}` : ''}`);
+  location.replace(withBase(`/hq/signin/${reason ? `?ended=${reason}` : ''}`));
 }
 
 type Step = { kind: 'loading' } | { kind: 'enroll' } | { kind: 'challenge'; factorId: string } | { kind: 'ready'; me: HqMe } | { kind: 'denied' };
@@ -41,7 +42,7 @@ export function HqAuthGate({ children }: { children: React.ReactNode }) {
   const decide = useCallback(async () => {
     const auth = supabaseHq().auth;
     const { data: s } = await auth.getSession();
-    if (!s.session) return location.replace('/hq/signin/');
+    if (!s.session) return location.replace(withBase('/hq/signin/'));
     const { data: aal } = await auth.mfa.getAuthenticatorAssuranceLevel();
     if (aal?.currentLevel !== 'aal2') {
       const { data: f } = await auth.mfa.listFactors();

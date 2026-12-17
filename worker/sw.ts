@@ -6,10 +6,15 @@ import { deepLinkFor } from '../lib/pwa/push-core';
 
 declare const __APP_PATH__: 'm' | 't' | 'admin' | 'hq';
 declare const __BUILD_ID__: string;
+declare const __BASE_PATH__: string; // '' or the site's path on its host, e.g. '/gym-pulse' (lib/base-path.ts)
 declare const self: ServiceWorkerGlobalScope;
 
-const OFFLINE_URL = `/${__APP_PATH__}/offline/`;
+const B = __BASE_PATH__;
+const OFFLINE_URL = `${B}/${__APP_PATH__}/offline/`;
+// App paths (as notification links are stored: /m/inbox/) are inside SCOPE; the browser sees them under B.
 const SCOPE = `/${__APP_PATH__}/`;
+const URL_SCOPE = `${B}${SCOPE}`;
+const ICON = `${B}/icons/${__APP_PATH__}/192.png`;
 const PAGES_CACHE = `pages-${__APP_PATH__}`;
 
 const isSupabase = (url: URL) => url.hostname.endsWith('.supabase.co') || url.pathname.startsWith('/rest/v1') || url.pathname.startsWith('/auth/v1') || url.pathname.startsWith('/functions/v1');
@@ -17,7 +22,7 @@ const isSupabase = (url: URL) => url.hostname.endsWith('.supabase.co') || url.pa
 const serwist = new Serwist({
   precacheEntries: [
     { url: OFFLINE_URL, revision: __BUILD_ID__ },
-    { url: `/icons/${__APP_PATH__}/192.png`, revision: __BUILD_ID__ },
+    { url: ICON, revision: __BUILD_ID__ },
   ],
   // New worker waits; the page shows "New version ready · Reload" and posts SKIP_WAITING.
   skipWaiting: false,
@@ -28,7 +33,7 @@ const serwist = new Serwist({
     { matcher: ({ url }) => isSupabase(url), handler: new NetworkOnly() },
     { matcher: ({ url, request }) => url.pathname.startsWith('/api/') || request.method !== 'GET', handler: new NetworkOnly() },
     {
-      matcher: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/_next/static/'),
+      matcher: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith(`${B}/_next/static/`),
       handler: new CacheFirst({ cacheName: `static-${__APP_PATH__}`, plugins: [new ExpirationPlugin({ maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 60 })] }),
     },
     {
@@ -36,7 +41,7 @@ const serwist = new Serwist({
       handler: new CacheFirst({ cacheName: `fonts-${__APP_PATH__}`, plugins: [new ExpirationPlugin({ maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 })] }),
     },
     {
-      matcher: ({ request, url }) => request.destination === 'image' || url.pathname.startsWith('/icons/'),
+      matcher: ({ request, url }) => request.destination === 'image' || url.pathname.startsWith(`${B}/icons/`),
       handler: new StaleWhileRevalidate({ cacheName: `images-${__APP_PATH__}`, plugins: [new ExpirationPlugin({ maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 })] }),
     },
     {
@@ -47,7 +52,7 @@ const serwist = new Serwist({
     // Rule (docs/DECISIONS.md): app pages server-render branding only, never one user's data — that lives in
     // the per-user query cache. Sign-out still clears these caches (CLEAR_USER_CACHES) as a second guard.
     {
-      matcher: ({ request, url }) => request.mode === 'navigate' && url.pathname.startsWith(SCOPE),
+      matcher: ({ request, url }) => request.mode === 'navigate' && url.pathname.startsWith(URL_SCOPE),
       handler: new NetworkFirst({
         cacheName: PAGES_CACHE,
         matchOptions: { ignoreSearch: true }, // start_url ?source=pwa and shortcut ?action=… hit the cached page
@@ -85,8 +90,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(Promise.all([
     self.registration.showNotification(p.title || 'New message', {
       body: p.body ?? undefined,
-      icon: `/icons/${__APP_PATH__}/192.png`,
-      badge: `/icons/${__APP_PATH__}/192.png`,
+      icon: ICON,
+      badge: ICON,
       tag: p.tag ?? undefined,
       data: { url: deepLinkFor(SCOPE, p.link) },
     }),
@@ -96,10 +101,10 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = deepLinkFor(SCOPE, (event.notification.data as { url?: string } | null)?.url);
+  const url = B + deepLinkFor(SCOPE, (event.notification.data as { url?: string } | null)?.url);
   event.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const win = wins.find((w) => new URL(w.url).pathname.startsWith(SCOPE));
+    const win = wins.find((w) => new URL(w.url).pathname.startsWith(URL_SCOPE));
     if (win) {
       await win.focus();
       await win.navigate(url).catch(() => win.postMessage({ type: 'OPEN', url }));
@@ -116,7 +121,7 @@ self.addEventListener('sync', ((event: SyncEvent) => {
   if (event.tag !== 'outbox') return;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => {
-      for (const w of wins) if (new URL(w.url).pathname.startsWith(SCOPE)) w.postMessage({ type: 'FLUSH_OUTBOX' });
+      for (const w of wins) if (new URL(w.url).pathname.startsWith(URL_SCOPE)) w.postMessage({ type: 'FLUSH_OUTBOX' });
     }),
   );
 }) as EventListener);

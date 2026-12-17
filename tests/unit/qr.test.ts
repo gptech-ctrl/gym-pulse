@@ -25,3 +25,15 @@ describe('parseStickerQr', () => {
     expect(parseStickerQr(`${O}/m/checkin/?t=abc`, O)).toEqual({ ok: false, why: 'wrong-kind' });
   });
 });
+
+describe('site served under a path (GitHub Pages /gym-pulse/)', () => {
+  const S = 'https://gptech-ctrl.github.io/gym-pulse';
+  it('reads our own codes printed under that path', () => {
+    expect(parseCheckinQr(`${S}/m/checkin/?t=abc`, S)).toEqual({ ok: true, token: 'abc' });
+    expect(parseStickerQr(`${S}/t/checklist/?qr=tok`, S)).toEqual({ ok: true, token: 'tok' });
+  });
+  it('refuses the same path on another repository of the same host', () => {
+    expect(parseCheckinQr('https://gptech-ctrl.github.io/other/m/checkin/?t=abc', S)).toEqual({ ok: false, why: 'wrong-kind' });
+    expect(parseCheckinQr('https://gptech-ctrl.github.io/m/checkin/?t=abc', S)).toEqual({ ok: false, why: 'wrong-kind' });
+  });
+});

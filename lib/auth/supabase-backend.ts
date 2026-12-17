@@ -1,6 +1,7 @@
 'use client';
 
 import { forgetReads } from '@/lib/data/read-cache';
+import { withBase } from '@/lib/base-path';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { isStrongPassword } from '@/supabase/functions/_shared/password.ts';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -98,7 +99,7 @@ export const supabaseBackend: AuthBackend = {
   },
 
   async forgotPassword(app, _slug, email) {
-    const { error } = await supabaseBrowser(app).auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/${APP_PATH[app]}/reset/` });
+    const { error } = await supabaseBrowser(app).auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}${withBase(`/${APP_PATH[app]}/reset/`)}` });
     return error ? { ok: false, error: 'server' } : { ok: true };
   },
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
+import { siteOrigin } from '@/lib/base-path';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import QRCode from 'qrcode';
@@ -43,7 +44,7 @@ function QrView() {
 function Poster({ d }: { d: Qr }) {
   const [svg, setSvg] = useState('');
   useEffect(() => {
-    QRCode.toString(checkinUrl(location.origin, d.token), { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }).then(setSvg);
+    QRCode.toString(checkinUrl(siteOrigin(), d.token), { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }).then(setSvg);
   }, [d.token]);
   return (
     <div className="mx-auto w-full max-w-[520px] space-y-4 text-center">

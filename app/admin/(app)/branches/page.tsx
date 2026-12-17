@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { withBase } from '@/lib/base-path';
 import { useRouter } from 'next/navigation';
 import { Loaded, PageGate, PageHeader } from '@/components/portal/Page';
 import { usePortal, usePortalRpc } from '@/components/portal/PortalContext';
@@ -129,7 +130,7 @@ function BranchForm({ b, managers, owner, onClose, onSave }: { b: Partial<Branch
         <Select label="Manager" value={manager} onChange={(e) => setManager(e.target.value)} options={[{ value: '', label: 'No manager' }, ...managers.map((m) => ({ value: m.id, label: m.name }))]} />
         {owner && b.id && (
           <p className="m-0 text-sm"><span className="font-semibold">ID numbers: </span>
-            <a className="font-semibold text-vio underline" href="/admin/settings/?tab=ids">set this branch’s member and trainer ID formats</a></p>
+            <a className="font-semibold text-vio underline" href={withBase('/admin/settings/?tab=ids')}>set this branch’s member and trainer ID formats</a></p>
         )}
         {err && (isUpgradeCode(err) ? <UpgradePrompt code={err} /> : <p role="alert" className="text-sm font-semibold text-red">{err}</p>)}
         <div className="flex justify-end gap-2"><Button variant="line" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button></div>

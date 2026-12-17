@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { BASE_PATH } from '@/lib/base-path';
 import { headers } from 'next/headers';
 import { Barlow_Condensed, Inter } from 'next/font/google';
 import { getRequestApp, getRequestGym } from '@/lib/request-gym';
@@ -60,7 +61,7 @@ async function StaticRoot({ children }: { children: React.ReactNode }) {
     <html lang="en-IN" className={`${inter.variable} ${barlow.variable}`} suppressHydrationWarning>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={buildStaticCsp({ supabaseUrl: env.supabaseUrl, sentryDsn: env.sentryDsn })} />
-        <script dangerouslySetInnerHTML={{ __html: initialThemeScriptByPath(defaults) }} />
+        <script dangerouslySetInnerHTML={{ __html: initialThemeScriptByPath(defaults, BASE_PATH) }} />
       </head>
       <body>
         <ThemeSyncByPath defaults={defaults} />

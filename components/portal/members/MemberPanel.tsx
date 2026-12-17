@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { siteOrigin } from '@/lib/base-path';
 import Link from 'next/link';
 import { EditIdForm } from '@/components/portal/ids/EditIdForm';
 import { PtSection } from './PtSection';
@@ -107,7 +108,7 @@ function Body({ m, reload }: { m: MemberDetail; reload: () => void }) {
               <div className="text-xs text-mut">New code — shown once</div>
               <div className="bc text-[32px] tracking-[.2em]" data-testid="new-code">{code}</div>
               <a className={buttonClass('whatsapp', 'sm')} target="_blank" rel="noreferrer"
-                href={waLink(m.phone, codeMessage({ gym: gymName, name: m.name, code, url: gymLink(location.origin, slug) }))}>Send on WhatsApp</a>
+                href={waLink(m.phone, codeMessage({ gym: gymName, name: m.name, code, url: gymLink(siteOrigin(), slug) }))}>Send on WhatsApp</a>
             </div>
           )}
         </div>

@@ -53,3 +53,15 @@ describe('Content-Security-Policy for a static host (meta tag, no per-request no
     expect(csp).not.toContain('frame-ancestors');
   });
 });
+
+describe('theme before first paint, site under a path (GitHub Pages /gym-pulse/)', () => {
+  it('reads the app from the path after the site path', () => {
+    history.replaceState(null, '', '/gym-pulse/t/today/');
+    localStorage.clear();
+    document.documentElement.classList.remove('dark');
+    window.matchMedia = ((q: string) => ({ matches: false, media: q })) as unknown as typeof window.matchMedia;
+    new Function(initialThemeScriptByPath({ member: 'light', trainer: 'dark' }, '/gym-pulse'))();
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+  });
+});
+

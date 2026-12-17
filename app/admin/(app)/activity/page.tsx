@@ -1,6 +1,7 @@
 'use client';
 
 import { useDebounced } from '@/lib/states/debounce';
+import { withBase } from '@/lib/base-path';
 import { useEffect, useState } from 'react';
 import { Loaded, PageGate, PageHeader } from '@/components/portal/Page';
 import { usePortal, usePortalRpc } from '@/components/portal/PortalContext';
@@ -76,7 +77,7 @@ function Activity() {
               tip="Search matches who did it (staff name) or what it was about (member name, plan, category)."
             />
           ) : (
-            <EmptyState title="No activity yet" body="Payments, check-ins and changes by your team are logged here as they happen." action={<a className="font-bold underline" href="/admin/collect/">Collect a fee</a>} />
+            <EmptyState title="No activity yet" body="Payments, check-ins and changes by your team are logged here as they happen." action={<a className="font-bold underline" href={withBase('/admin/collect/')}>Collect a fee</a>} />
           )}
         </Card>
       ) : (

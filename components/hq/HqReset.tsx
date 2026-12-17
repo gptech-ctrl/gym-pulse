@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { withBase } from '@/lib/base-path';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Field';
@@ -39,7 +40,7 @@ export function HqReset() {
             const { error } = await supabaseHq().auth.updateUser({ password: pw });
             setBusy(false);
             if (error) return setErr(navigator.onLine ? 'That password was not accepted. Try a different one.' : "You're offline. Connect and try again — what you typed is kept.");
-            location.replace(new URL('/hq/', location.origin).href);
+            location.replace(new URL(withBase('/hq/'), location.origin).href);
           }}>
             <Input label="New password" name="password" type="password" autoComplete="new-password" disabled={link !== 'ok'} />
             <Input label="Repeat password" name="again" type="password" autoComplete="new-password" disabled={link !== 'ok'} />

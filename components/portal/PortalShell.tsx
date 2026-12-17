@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { withBase } from '@/lib/base-path';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/components/auth/AuthGate';
@@ -105,8 +106,8 @@ function Sidebar({ gymName, branchLabel, items, active, counts, canTrainerApp, o
       })}
       <div className="mt-3 border-t border-white/10 pt-3" />
       <Link href="/admin/profile/" onClick={onNavigate} aria-current={active === 'profile' ? 'page' : undefined} className={cn(link, 'hover:bg-white/5')}><Icon name="user" /><span>My profile</span></Link>
-      {canTrainerApp && <a href="/t/" className={cn(link, 'hover:bg-white/5')}><Icon name="users" /><span>Trainer app</span></a>}
-      <button type="button" className={cn(link, 'text-left text-[#FF6B6B] hover:bg-white/5')} onClick={async () => { await signOut(app); location.replace('/admin/signin/'); }}>
+      {canTrainerApp && <a href={withBase('/t/')} className={cn(link, 'hover:bg-white/5')}><Icon name="users" /><span>Trainer app</span></a>}
+      <button type="button" className={cn(link, 'text-left text-[#FF6B6B] hover:bg-white/5')} onClick={async () => { await signOut(app); location.replace(withBase('/admin/signin/')); }}>
         <Icon name="x" /><span>Sign out</span>
       </button>
       {/* The sidebar is dark in both themes, so the switch uses dark colours here (AA contrast). */}
