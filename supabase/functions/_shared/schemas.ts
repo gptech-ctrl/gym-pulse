@@ -39,6 +39,9 @@ export const registerGymInput = z.object({
   phone: phoneSchema,
   email: z.email().max(120).transform((e) => e.trim().toLowerCase()),
   password: z.string().max(200),
+  // Picked on the home page's pricing or the register steps; the database keeps only plans on sale.
+  plan_id: z.guid().optional(),
+  cycle: z.enum(['monthly', 'yearly']).optional(),
 });
 export const staffResetInput = z.object({
   gym_id: z.guid(),

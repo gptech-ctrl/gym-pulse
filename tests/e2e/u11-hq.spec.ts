@@ -276,3 +276,27 @@ test('gym page shows the gym\'s links with copy and share', async ({ page, conte
   await expect(member.getByRole('button', { name: 'Copied ✓' })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url);
 });
+
+test('website enquiries: a message from the home page shows in HQ under Support tickets, and can be marked done', async ({ page }) => {
+  await page.goto('/#contact');
+  const c = page.getByRole('region', { name: 'Talk to a real person' });
+  await c.getByLabel('Your name').fill('Ravi Kumar');
+  await c.getByLabel('Mobile').fill('9876543210');
+  await c.getByLabel('Gym name').fill('Ravi Fitness');
+  await c.getByLabel('How can we help?').fill('Need a demo for two branches');
+  await c.getByRole('button', { name: 'Send message' }).click();
+  await expect(c.getByText('Thanks, Ravi!')).toBeVisible();
+
+  const a = await makeAdmin('sue@gympulse.in', 'support', { enrolled: true });
+  await hqIn(page, 'sue@gympulse.in', a.secret);
+  await page.goto('/hq/tickets/');
+  await page.getByRole('radio', { name: 'Website enquiries' }).click();
+  const row = page.getByRole('listitem').filter({ hasText: 'Ravi Kumar' });
+  await expect(row).toContainText('Need a demo for two branches');
+  await expect(row).toContainText('+919876543210');
+  await expect(row).toContainText('WhatsApp');
+  await row.getByRole('button', { name: 'Mark done' }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Ravi Kumar' })).toHaveCount(0); // the "New" list no longer has it
+  const [e] = await sql<{ status: string }>(`select status from site_enquiries where name = 'Ravi Kumar'`);
+  expect(e?.status).toBe('done');
+});

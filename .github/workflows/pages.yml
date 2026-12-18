@@ -10,6 +10,8 @@ name: Publish web app to GitHub Pages
 #   NEXT_PUBLIC_DEMO_GYM_SLUG             optional: the gym the home page's "See the demo gym" opens (no button if unset)
 #   NEXT_PUBLIC_CONTACT_EMAIL             optional: the home page's "Contact us" email (support@gympulse.app if unset)
 #   NEXT_PUBLIC_CONTACT_PHONE             optional: phone/WhatsApp for "Contact us", e.g. +919876543210 (hidden if unset)
+#   NEXT_PUBLIC_CONTACT_OFFICE            optional: office address and hours for "Contact us" (hidden if unset)
+#   (HQ → Platform settings → support phone/email, when set, take the place of the first two.)
 # See docs/HOSTING-GITHUB-PAGES.md.
 
 on:
@@ -59,6 +61,7 @@ jobs:
           NEXT_PUBLIC_DEMO_GYM_SLUG: ${{ vars.NEXT_PUBLIC_DEMO_GYM_SLUG }}
           NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
           NEXT_PUBLIC_CONTACT_PHONE: ${{ vars.NEXT_PUBLIC_CONTACT_PHONE }}
+          NEXT_PUBLIC_CONTACT_OFFICE: ${{ vars.NEXT_PUBLIC_CONTACT_OFFICE }}
           NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ vars.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
           NEXT_PUBLIC_ROOT_DOMAIN: ${{ github.repository_owner }}.github.io
           PAGES_BASE_PATH: ${{ steps.site.outputs.path }}

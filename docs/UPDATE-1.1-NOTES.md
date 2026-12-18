@@ -80,6 +80,24 @@ Deploy steps (MFA setting, the first super admin, cron jobs, dry run, report ema
 - **Demo data:** the HQ admins and the 7 extra demo gyms are in `supabase/seed-demo.sql`, not in `seed.sql`, so
   the automated tests keep their small fixed data. `pnpm db:reset` loads both; the file refuses to run on a
   hosted Supabase project.
+- **Home page (§I)** follows `docs/prototype/home.html`, with these differences:
+  - **Stats band** is left out: §I says to hide it until real numbers are worth showing, and `site_stats()` isn't built yet.
+  - **Register** is the 4-step wizard as its own page (`/register/`, full screen on phones, a card with the steps
+    beside it on larger screens) rather than a dialog over the home page, so existing links to `/register/` keep working.
+    Pricing cards open it with `?plan=&cycle=`. **Gym type** is left out (nothing stores or uses it); branches and
+    members today only pick the "Best fit" plan and aren't saved.
+  - **Bot check** (Turnstile/hCaptcha) isn't added: it needs a key and another host. The contact form has a hidden
+    field bots fill, plus limits (3 a day per mobile, 5 an hour per network, 200 an hour in all); register keeps its
+    per-network limit.
+  - **Copy kept true to the app:** renewal reminders go 7 days before and on days 1 and 3 of grace (not "on the day");
+    offline covers workout sets, meals and water, not fees or check-ins; "Streaks that don't break on holidays" became
+    "Reminders on day 1 and 3 of grace"; the FAQ doesn't name a data-centre city; the centre of the renewal ring says
+    "Renew" instead of an unbacked "+18%". Every other figure is marked as an estimate, illustrative or example.
+  - **Contact details** come from HQ → Platform settings (support phone/email), else the build settings
+    (`NEXT_PUBLIC_CONTACT_*`). Office shows only when `NEXT_PUBLIC_CONTACT_OFFICE` is set.
+  - **Sitemap and robots** aren't added: on GitHub Pages under `/gym-pulse/` a robots file isn't at the domain root, so
+    it would be ignored. Title, description, Open Graph and `Organization` + `SoftwareApplication` JSON-LD are in.
+  - Website enquiries are a **"Website enquiries" tab on Support tickets** (support role and super admin).
 
 ## Tables the write guard covers
 

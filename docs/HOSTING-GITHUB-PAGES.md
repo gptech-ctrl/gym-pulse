@@ -44,6 +44,10 @@ to be public and every table is protected by row-level security.
    | `NEXT_PUBLIC_DEMO_GYM_SLUG` | optional: a gym the home page's "See the demo gym" button opens, e.g. a test gym you registered. No button when unset. |
    | `NEXT_PUBLIC_CONTACT_EMAIL` | optional: the email shown under "Contact us" on the home page. support@gympulse.app when unset. |
    | `NEXT_PUBLIC_CONTACT_PHONE` | optional: a phone number with country code, e.g. `+919876543210`. Shows a phone link and a WhatsApp link under "Contact us". Hidden when unset. |
+   | `NEXT_PUBLIC_CONTACT_OFFICE` | optional: office address and hours, e.g. `Kochi, Kerala · Mon–Sat, 9 am–7 pm`. Hidden when unset. |
+
+   The support phone and email set in HQ → Platform settings take the place of the two contact variables above, so
+   you can change them without rebuilding. Plans and prices on the home page always come live from HQ → Plans.
 
 ## 2. Supabase (once)
 

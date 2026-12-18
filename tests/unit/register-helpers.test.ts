@@ -35,3 +35,11 @@ describe('gymAddress (what the register page shows as the gym\'s address)', () =
     expect(gymAddress('newgym', { staticSite: true, rootDomain: 'gptech-ctrl.github.io', basePath: '' })).toBe('gptech-ctrl.github.io/m/?gym=newgym');
   });
 });
+
+describe('passwordStrength (the bar under the password)', () => {
+  it('0 empty, 1 short, 2 six+, 3 eight+ and not only numbers, 4 twelve+ and not only numbers', async () => {
+    const { passwordStrength } = await import('@/lib/site/register');
+    expect(['', 'ab', 'abcdef', 'abcdefg1', 'abcdefghijk1'].map(passwordStrength)).toEqual([0, 1, 2, 3, 4]);
+    expect(passwordStrength('12345678901234')).toBe(2); // only numbers is never strong
+  });
+});

@@ -17,3 +17,11 @@ export function portalUrl(slug: string, hostname: string, rootDomain: string, sh
 export function gymAddress(slug: string, o: { staticSite: boolean; rootDomain: string; basePath: string }): string {
   return o.staticSite ? `${o.rootDomain}${o.basePath}/m/?gym=${slug}` : `${slug}.${o.rootDomain}`;
 }
+
+/** 0–4 for the strength bar. Only digits never passes 2, matching the server's rule (8+ characters, not only numbers). */
+export function passwordStrength(p: string): 0 | 1 | 2 | 3 | 4 {
+  if (!p) return 0;
+  if (p.length < 6) return 1;
+  if (p.length < 8 || /^\d+$/.test(p)) return 2;
+  return p.length < 12 ? 3 : 4;
+}

@@ -20,6 +20,18 @@ describe('register-gym', () => {
     expect(f.called('auth_register_gym')[0]?.args).not.toHaveProperty('p.password');
   });
 
+  it('passes on the plan and billing cycle picked on the home page', async () => {
+    const f = fakeDeps({ auth_register_attempt: allowed, auth_register_gym: created });
+    const plan = '7d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b';
+    await handleRegisterGym({ ...input, plan_id: plan, cycle: 'monthly' }, ctx, f.deps);
+    expect(f.called('auth_register_gym')[0]?.args).toMatchObject({ p: { plan_id: plan, cycle: 'monthly' } });
+  });
+
+  it('refuses a cycle that is not monthly or yearly', async () => {
+    const f = fakeDeps({ auth_register_attempt: allowed, auth_register_gym: created });
+    expect((await handleRegisterGym({ ...input, cycle: 'weekly' }, ctx, f.deps)).status).toBe(400);
+  });
+
   it('turns the auth service refusing the email or password into a clear answer, not a server error', async () => {
     const refuse = (code: string) => {
       const f = fakeDeps({ auth_register_attempt: allowed });

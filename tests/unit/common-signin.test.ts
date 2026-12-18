@@ -45,5 +45,7 @@ describe('contact details on the home page', () => {
     const e = parsePublicEnv({ NEXT_PUBLIC_CONTACT_EMAIL: ' hello@mygym.in ', NEXT_PUBLIC_CONTACT_PHONE: '+91 98765 43210' });
     expect(e.contactEmail).toBe('hello@mygym.in');
     expect(e.contactPhone).toBe('+919876543210');
+    expect(parsePublicEnv({}).contactOffice).toBeNull();
+    expect(parsePublicEnv({ NEXT_PUBLIC_CONTACT_OFFICE: ' Kochi, Kerala · Mon–Sat ' }).contactOffice).toBe('Kochi, Kerala · Mon–Sat');
   });
 });

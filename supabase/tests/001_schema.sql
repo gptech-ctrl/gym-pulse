@@ -13,7 +13,9 @@ select tables_are('public', array[
   -- update 1.1 (SUPER-ADMIN-AND-REPORTS §3)
   'platform_plans','gym_subscriptions','gym_plan_history','platform_invoices','platform_payments','hq_admins','hq_sessions',
   'hq_support_sessions','platform_audit','support_tickets','support_messages','hq_announcements','hq_announcement_dismissals',
-  'platform_settings','platform_metrics_daily','report_schedules'
+  'platform_settings','platform_metrics_daily','report_schedules',
+  -- home page (UPDATE-PLAN §I)
+  'site_enquiries'
 ], 'every §7 table exists and nothing else');
 
 select is(

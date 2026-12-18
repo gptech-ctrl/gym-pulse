@@ -105,16 +105,64 @@ test('home page has no demo button unless a demo gym is set; "gym not found" lea
   await expect(page.getByRole('link', { name: 'Register your gym' })).toHaveAttribute('href', `${b}/register/`);
 });
 
-test('home page explains GymPulse and leads to register, sign in and contact', async ({ page, baseURL }) => {
+test('home page: every section of the design, in order, with Register and Sign in', async ({ page, baseURL }) => {
   const b = base(baseURL);
   await page.goto('');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  for (const name of ['Three apps, one gym', 'Features', 'Why gyms choose GymPulse', 'How it works', 'Contact us']) {
-    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
-  }
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Run your gym\.\s*Keep your members\./);
+  const h2 = await page.getByRole('heading', { level: 2 }).allTextContents();
+  expect(h2.map((t) => t.trim())).toEqual([
+    'From registers and reminders to one simple app', 'Everyone gets the app they need', 'Everything a gym runs on', 'Live in one day',
+    'Renewals that happen on their own', 'What changes in your gym', 'Simple plans. 14 days free.', 'Questions gym owners ask', 'Talk to a real person',
+    'Your gym, on autopilot.',
+  ]);
+  // Section links (shown on wide screens, as in the design; phones scroll).
+  const links = await page.locator('nav[aria-label="Sections"] a').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href')]));
+  expect(links).toEqual([['Features', '#features'], ['How it works', '#how'], ['Benefits', '#benefits'], ['Pricing', '#pricing'], ['FAQ', '#faq'], ['Contact', '#contact']]);
+  for (const id of ['features', 'how', 'benefits', 'pricing', 'faq', 'contact']) await expect(page.locator(`section#${id}`)).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'Register your gym' }).first()).toHaveAttribute('href', `${b}/register/`);
-  await expect(page.getByRole('link', { name: 'Sign in' }).first()).toHaveAttribute('href', `${b}/signin/`);
-  await expect(page.getByRole('link', { name: 'support@gympulse.app' })).toHaveAttribute('href', 'mailto:support@gympulse.app');
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true }).first()).toHaveAttribute('href', `${b}/signin/`);
+  await expect(page.locator('#features article')).toHaveCount(12);
+});
+
+test('home page: plans and prices come live from the database, with a monthly/yearly switch', async ({ page, baseURL }) => {
+  const b = base(baseURL);
+  await page.goto('#pricing');
+  const cards = page.getByRole('region', { name: 'Pricing' }).getByRole('article');
+  await expect(cards).toHaveCount(3);
+  await expect(cards.nth(0)).toContainText('Starter');
+  await expect(cards.nth(0)).toContainText('₹9,990');
+  await expect(cards.nth(0)).toContainText('₹833 a month, billed yearly');
+  await page.getByRole('radio', { name: 'Monthly' }).click();
+  await expect(cards.nth(0)).toContainText('₹999');
+  await expect(cards.nth(0).getByRole('link', { name: 'Start free trial' })).toHaveAttribute('href', new RegExp(`^${b}/register/\\?plan=[0-9a-f-]{36}&cycle=monthly$`));
+});
+
+test('home page: the three apps switch with tabs; the theme switch flips light and dark', async ({ page }) => {
+  await page.goto('');
+  await expect(page.getByText('Dashboard for one branch or all branches')).toBeVisible();
+  await page.getByRole('radio', { name: 'Trainer' }).click();
+  await expect(page.getByText('Build and send workout and diet plans')).toBeVisible();
+  const dark = () => page.evaluate(() => document.documentElement.classList.contains('dark'));
+  const before = await dark();
+  await page.getByRole('button', { name: /Switch to (dark|light) theme/ }).click();
+  expect(await dark()).toBe(!before);
+  await page.reload();
+  expect(await dark()).toBe(!before);
+});
+
+test('home page: contact details and the message form', async ({ page }) => {
+  await page.goto('#contact');
+  const c = page.getByRole('region', { name: 'Talk to a real person' });
+  await expect(c.getByRole('link', { name: 'support@gympulse.app' })).toHaveAttribute('href', 'mailto:support@gympulse.app');
+  await c.getByRole('button', { name: 'Send message' }).click();
+  await expect(c.getByRole('alert')).toContainText('Add your name, a 10-digit mobile and a message');
+  await c.getByLabel('Your name').fill('Ravi Kumar');
+  await c.getByLabel('Mobile').fill('98765 43210');
+  await c.getByLabel('How can we help?').fill('A demo for my two branches, please.');
+  await c.getByRole('radio', { name: 'Call' }).check();
+  await c.getByRole('button', { name: 'Send message' }).click();
+  await expect(c.getByText('Thanks, Ravi!')).toBeVisible();
+  await expect(c.getByText(/reach you on Call soon|call you soon/)).toBeVisible();
 });
 
 test('common sign-in: pick who you are and your gym, then that gym\'s sign-in opens', async ({ page, baseURL }) => {

@@ -21,8 +21,66 @@ export default function TicketsPage() {
 }
 
 function Tickets() {
-  const id = useSearchParams().get('t');
-  return id ? <Ticket key={id} id={id} /> : <TicketList />;
+  const sp = useSearchParams();
+  const id = sp.get('t');
+  const [view, setView] = useState<'tickets' | 'enquiries'>(sp.get('view') === 'enquiries' ? 'enquiries' : 'tickets');
+  if (id) return <Ticket key={id} id={id} />;
+  return (
+    <>
+      <PageHeader eyebrow="GymPulse HQ" title="Support tickets" />
+      <Segmented ariaLabel="Inbox" value={view} onChange={setView}
+        options={[{ value: 'tickets', label: 'Gym tickets' }, { value: 'enquiries', label: 'Website enquiries' }]} />
+      {view === 'tickets' ? <TicketList /> : <Enquiries />}
+    </>
+  );
+}
+
+type E = { id: string; name: string; phone: string; email: string | null; gym: string | null; message: string; via: string; status: string; created_at: string };
+const VIA: Record<string, string> = { whatsapp: 'WhatsApp', call: 'Call', email: 'Email' };
+
+/** Messages from the home page's contact form (site_enquiries). */
+function Enquiries() {
+  const toast = useToast();
+  const [status, setStatus] = useState('new');
+  const [busy, setBusy] = useState<string | null>(null);
+  const q = useHqRpc<E[]>('hq_enquiries', { p_status: status });
+  async function mark(e: E, to: string) {
+    setBusy(e.id);
+    const r = await hqRpc('hq_set_enquiry_status', { p_id: e.id, p_status: to });
+    setBusy(null);
+    if (!r.ok) return toast({ text: hqErrorCopy(r.error) });
+    toast({ text: to === 'done' ? 'Marked done' : 'Marked contacted' });
+    q.reload();
+  }
+  return (
+    <>
+      <Segmented ariaLabel="Enquiry status" value={status} onChange={setStatus}
+        options={[{ value: 'new', label: 'New' }, { value: 'contacted', label: 'Contacted' }, { value: 'done', label: 'Done' }, { value: 'all', label: 'All' }]} />
+      <HqLoaded q={q}>{(rows) => rows.length === 0 ? <Card><p className="m-0 text-sm text-mut">No enquiries here.</p></Card> : (
+        <Card>
+          <ul aria-label="Website enquiries" className="m-0 list-none divide-y divide-sep p-0">
+            {rows.map((e) => (
+              <li key={e.id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
+                <div className="min-w-0 flex-1">
+                  <b>{e.name}</b>{e.gym ? ` · ${e.gym}` : ''}
+                  <div className="text-xs text-mut">
+                    <a href={`tel:${e.phone}`} className="underline">{e.phone}</a>{e.email ? <> · <a href={`mailto:${e.email}`} className="underline">{e.email}</a></> : null}
+                    {' '}· Reach on {VIA[e.via] ?? e.via} · {when(e.created_at)}
+                  </div>
+                  <p className="m-0 mt-1 whitespace-pre-wrap">{e.message}</p>
+                </div>
+                <span className="flex gap-2">
+                  {e.status === 'new' && <Gated perm="support" size="sm" variant="soft" disabled={busy === e.id} onClick={() => mark(e, 'contacted')}>Mark contacted</Gated>}
+                  {e.status !== 'done' && <Gated perm="support" size="sm" disabled={busy === e.id} onClick={() => mark(e, 'done')}>Mark done</Gated>}
+                  {e.status === 'done' && <StatusPill s="solved" />}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}</HqLoaded>
+    </>
+  );
 }
 
 /** Support tickets (§2.6): gyms raise them from Settings → Help; HQ replies here. */
@@ -31,7 +89,6 @@ function TicketList() {
   const q = useHqRpc<T[]>('hq_tickets', { p_status: status });
   return (
     <>
-      <PageHeader eyebrow="GymPulse HQ" title="Support tickets" />
       <Segmented ariaLabel="Ticket status" value={status} onChange={setStatus}
         options={[{ value: 'open', label: 'Open' }, { value: 'waiting', label: 'Waiting' }, { value: 'solved', label: 'Solved' }, { value: 'all', label: 'All' }]} />
       <HqLoaded q={q}>{(rows) => rows.length === 0 ? <Card><p className="m-0 text-sm text-mut">No tickets here.</p></Card> : (

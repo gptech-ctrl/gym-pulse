@@ -2,7 +2,7 @@
 // for seven settings isn't worth tens of kilobytes on a cheap phone.
 type Key = 'NEXT_PUBLIC_SUPABASE_URL' | 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' | 'NEXT_PUBLIC_ROOT_DOMAIN' | 'NEXT_PUBLIC_DEV_GYM_SLUG'
   | 'NEXT_PUBLIC_VAPID_PUBLIC_KEY' | 'NEXT_PUBLIC_DEV_PAGES' | 'NEXT_PUBLIC_SENTRY_DSN' | 'NEXT_PUBLIC_STATIC_SITE' | 'NEXT_PUBLIC_GYM_SLUG'
-  | 'NEXT_PUBLIC_DEMO_GYM_SLUG' | 'NEXT_PUBLIC_CONTACT_EMAIL' | 'NEXT_PUBLIC_CONTACT_PHONE';
+  | 'NEXT_PUBLIC_DEMO_GYM_SLUG' | 'NEXT_PUBLIC_CONTACT_EMAIL' | 'NEXT_PUBLIC_CONTACT_PHONE' | 'NEXT_PUBLIC_CONTACT_OFFICE';
 type Raw = Partial<Record<Key, string | undefined>>;
 
 function urlOrNone(name: string, v: string | undefined): string | undefined {
@@ -39,6 +39,8 @@ export type PublicEnv = {
   /** The home page's "Contact us": email and phone/WhatsApp (digits with an optional +). The email falls back to the legal pages' one; no phone unless set. */
   contactEmail: string;
   contactPhone: string | null;
+  /** Office address and hours for "Contact us"; hidden when unset. */
+  contactOffice: string | null;
 };
 
 export function parsePublicEnv(raw: Raw): PublicEnv {
@@ -62,6 +64,7 @@ export function parsePublicEnv(raw: Raw): PublicEnv {
     demoGymSlug: raw.NEXT_PUBLIC_DEMO_GYM_SLUG?.trim().toLowerCase() || null,
     contactEmail: raw.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || 'support@gympulse.app',
     contactPhone: raw.NEXT_PUBLIC_CONTACT_PHONE?.replace(/[^\d+]/g, '') || null,
+    contactOffice: raw.NEXT_PUBLIC_CONTACT_OFFICE?.trim() || null,
   };
 }
 
@@ -79,4 +82,5 @@ export const env = parsePublicEnv({
   NEXT_PUBLIC_DEMO_GYM_SLUG: process.env.NEXT_PUBLIC_DEMO_GYM_SLUG || undefined,
   NEXT_PUBLIC_CONTACT_EMAIL: process.env.NEXT_PUBLIC_CONTACT_EMAIL || undefined,
   NEXT_PUBLIC_CONTACT_PHONE: process.env.NEXT_PUBLIC_CONTACT_PHONE || undefined,
+  NEXT_PUBLIC_CONTACT_OFFICE: process.env.NEXT_PUBLIC_CONTACT_OFFICE || undefined,
 });

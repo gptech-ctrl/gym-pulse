@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, sql, test } from './fixtures';
 import { ownerIn, quiet } from './helpers';
+import { formatINR } from '../../lib/money';
 
 test.beforeEach(async ({ page }) => quiet(page));
 
@@ -28,7 +29,8 @@ test('expenses: add one with a bill photo → list, category total and profit up
   const [e] = await sql<{ receipt_path: string }>(`select receipt_path from public.expenses where note = 'KSEB bill, Dec'`);
   expect(e!.receipt_path).toMatch(/^[0-9a-f-]{36}\/expenses\/[0-9a-f-]{36}\.(webp|jpg)$/);
   const profit = Number(before[0]!.coll) - Number(before[0]!.total) - 425000;
-  await expect(page.getByText(new RegExp(`^-?₹${Math.abs(profit / 100).toLocaleString('en-IN')}$`))).toBeVisible();
+  // Same formatter as the page: an amount with paise shows two digits (₹1,28,673.50).
+  await expect(page.getByText(formatINR(profit), { exact: true })).toBeVisible();
 
   page.once('dialog', (d) => d.accept());
   await row.getByRole('button', { name: 'Delete Electricity ₹4,250' }).click();

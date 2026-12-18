@@ -143,3 +143,13 @@ html.dark {
   body:has(#report-print) #report-print, body:has(#report-print) #report-print * { visibility: visible; }
   body:has(#report-print) #report-print { position: absolute; inset: 0 auto auto 0; width: 100%; }
 }
+
+/* Home page: the floating phones and badges (still under reduced motion: the rule above stops all animation). */
+@keyframes gp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+.gp-float { animation: gp-float 6s ease-in-out infinite; }
+html:has(#features) { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html:has(#features) { scroll-behavior: auto; } }
+.cta-band { background: radial-gradient(500px 300px at 100% 0%, rgba(212, 255, 58, 0.45), transparent 70%), radial-gradient(500px 360px at 0% 100%, rgba(124, 92, 255, 0.6), transparent 70%), #16181d; }
+.reg-side { background: radial-gradient(300px 260px at 100% 0%, rgba(212, 255, 58, 0.35), transparent 70%), #16181d; }
+.hl-mark { background: linear-gradient(100deg, #d4ff3a 0 100%) no-repeat 0 88% / 100% 38%; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+html.dark .hl-mark { background: none; padding: 0; color: #d4ff3a; }

@@ -28,7 +28,7 @@ for (const theme of ['light', 'dark'] as const) {
     });
 
     test(`public pages (${theme})`, async ({ page }) => {
-      for (const path of ['/', '/register/', '/privacy/', '/m/signin/', '/t/signin/', '/admin/signin/']) {
+      for (const path of ['/', '/register/', '/signin/', '/privacy/', '/m/signin/', '/t/signin/', '/admin/signin/']) {
         await page.goto(path);
         await audit(page, path);
       }
