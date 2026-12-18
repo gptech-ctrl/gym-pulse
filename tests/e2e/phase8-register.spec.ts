@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => quiet(page));
 
 test('register a gym: address check, the gym opens on a trial, the owner signs in to the new portal', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: /Register your gym/ }).click();
+  await page.getByRole('link', { name: /Register your gym/ }).first().click();
   await expect(page.getByRole('heading', { name: 'Register your gym' })).toBeVisible();
 
   await page.getByLabel('Gym name').fill('Iron Temple');

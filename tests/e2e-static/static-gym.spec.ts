@@ -97,10 +97,44 @@ test('register shows the gym\'s real address on the shared site (no subdomains o
 test('home page has no demo button unless a demo gym is set; "gym not found" leads back to this site', async ({ page, baseURL }) => {
   const b = base(baseURL);
   await page.goto('');
-  await expect(page.getByRole('link', { name: 'Register your gym' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Register your gym' }).first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'See the demo gym' })).toHaveCount(0); // this build names no demo gym
   await page.goto('m/?gym=nope');
   await expect(page.getByText('This gym isn’t on GymPulse')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Go to GymPulse' })).toHaveAttribute('href', `${b}/`);
   await expect(page.getByRole('link', { name: 'Register your gym' })).toHaveAttribute('href', `${b}/register/`);
+});
+
+test('home page explains GymPulse and leads to register, sign in and contact', async ({ page, baseURL }) => {
+  const b = base(baseURL);
+  await page.goto('');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  for (const name of ['Three apps, one gym', 'Features', 'Why gyms choose GymPulse', 'How it works', 'Contact us']) {
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  }
+  await expect(page.getByRole('link', { name: 'Register your gym' }).first()).toHaveAttribute('href', `${b}/register/`);
+  await expect(page.getByRole('link', { name: 'Sign in' }).first()).toHaveAttribute('href', `${b}/signin/`);
+  await expect(page.getByRole('link', { name: 'support@gympulse.app' })).toHaveAttribute('href', 'mailto:support@gympulse.app');
+});
+
+test('common sign-in: pick who you are and your gym, then that gym\'s sign-in opens', async ({ page, baseURL }) => {
+  const b = base(baseURL);
+  await page.goto('signin/');
+  await page.getByRole('radio', { name: /Trainer/ }).check();
+  await page.getByLabel('Gym code or link').fill('IronTemple');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.waitForURL(new RegExp(`${b}/t/signin/\\?gym=irontemple$`));
+  await expect(page.getByLabel('Mobile number')).toBeVisible();
+  // The phone remembers the gym: next time the code is already filled in.
+  await page.goto('signin/');
+  await expect(page.getByLabel('Gym code or link')).toHaveValue('irontemple');
+});
+
+test('common sign-in: an unknown gym says so and stays on the page', async ({ page, baseURL }) => {
+  const b = base(baseURL);
+  await page.goto('signin/');
+  await page.getByLabel('Gym code or link').fill('nosuchgym');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'No gym with the code “nosuchgym”' })).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe(`${b}/signin/`);
 });

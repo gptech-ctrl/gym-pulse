@@ -44,3 +44,13 @@ test('signing out clears what was saved for this member on the phone (BUILD-SPEC
   await expect.poll(saved).toBe(0);
   await expect.poll(() => page.evaluate(() => localStorage.getItem('gp-session-member'))).toBeNull();
 });
+
+test('home page Sign in: one sign-in for every gym opens the chosen gym\'s app sign-in', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Sign in' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await page.getByRole('radio', { name: /Gym admin/ }).check();
+  await page.getByLabel('Gym code or link').fill('irontemple');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.waitForURL(/\/admin\/signin\/\?gym=irontemple$/);
+});

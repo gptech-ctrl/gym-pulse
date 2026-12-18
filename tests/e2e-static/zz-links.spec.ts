@@ -65,5 +65,5 @@ test('member pages', async ({ page, baseURL }) => {
 });
 
 test('signed-out pages (sign-in, reset, register, HQ, legal)', async ({ page, baseURL }) => {
-  await check(page, base(baseURL), ['m/signin/?gym=irontemple', 't/signin/?gym=irontemple', 'admin/signin/?gym=irontemple', 'admin/forgot/?gym=irontemple', 'register/', 'privacy/', 'terms/', 'hq/signin/', 'hq/offline/']);
+  await check(page, base(baseURL), ['m/signin/?gym=irontemple', 't/signin/?gym=irontemple', 'admin/signin/?gym=irontemple', 'admin/forgot/?gym=irontemple', 'register/', 'signin/', 'privacy/', 'terms/', 'hq/signin/', 'hq/offline/']);
 });

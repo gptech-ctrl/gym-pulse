@@ -21,6 +21,7 @@ with no path. Use your own address wherever this guide says `https://gptech-ctrl
 | Home-screen icon and app name | GymPulse's own (one site for every gym) | The gym's own |
 | Security headers | Content-Security-Policy as a page tag only; no clickjacking or HSTS headers | Full set |
 | `/register/` new-gym sign-up, `/healthz/` | Register works and sends the new gym to `/admin/signin/?gym=<code>`; no health check | Work |
+| `/signin/` one sign-in for every gym | Asks who you are and the gym code, then opens `/<app>/signin/?gym=<code>` | Opens the gym's subdomain |
 | Repository | Must be **public** (free plan) | Can stay private |
 
 Members and staff see "Gym account paused" as soon as the gym is disabled. Nothing secret is in the repository or the built site: the publishable key is meant
@@ -41,6 +42,8 @@ to be public and every table is protected by row-level security.
    | `NEXT_PUBLIC_GYM_SLUG` | optional: the gym a link without `?gym=` opens, e.g. `irontemple` (step 3 below) |
    | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | optional, the push public key (step 2.4) |
    | `NEXT_PUBLIC_DEMO_GYM_SLUG` | optional: a gym the home page's "See the demo gym" button opens, e.g. a test gym you registered. No button when unset. |
+   | `NEXT_PUBLIC_CONTACT_EMAIL` | optional: the email shown under "Contact us" on the home page. support@gympulse.app when unset. |
+   | `NEXT_PUBLIC_CONTACT_PHONE` | optional: a phone number with country code, e.g. `+919876543210`. Shows a phone link and a WhatsApp link under "Contact us". Hidden when unset. |
 
 ## 2. Supabase (once)
 

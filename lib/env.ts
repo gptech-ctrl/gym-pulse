@@ -2,7 +2,7 @@
 // for seven settings isn't worth tens of kilobytes on a cheap phone.
 type Key = 'NEXT_PUBLIC_SUPABASE_URL' | 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' | 'NEXT_PUBLIC_ROOT_DOMAIN' | 'NEXT_PUBLIC_DEV_GYM_SLUG'
   | 'NEXT_PUBLIC_VAPID_PUBLIC_KEY' | 'NEXT_PUBLIC_DEV_PAGES' | 'NEXT_PUBLIC_SENTRY_DSN' | 'NEXT_PUBLIC_STATIC_SITE' | 'NEXT_PUBLIC_GYM_SLUG'
-  | 'NEXT_PUBLIC_DEMO_GYM_SLUG';
+  | 'NEXT_PUBLIC_DEMO_GYM_SLUG' | 'NEXT_PUBLIC_CONTACT_EMAIL' | 'NEXT_PUBLIC_CONTACT_PHONE';
 type Raw = Partial<Record<Key, string | undefined>>;
 
 function urlOrNone(name: string, v: string | undefined): string | undefined {
@@ -36,6 +36,9 @@ export type PublicEnv = {
   defaultGymSlug: string | null;
   /** The gym the home page's "See the demo gym" opens. No button when unset (it would open "gym not found"). */
   demoGymSlug: string | null;
+  /** The home page's "Contact us": email and phone/WhatsApp (digits with an optional +). The email falls back to the legal pages' one; no phone unless set. */
+  contactEmail: string;
+  contactPhone: string | null;
 };
 
 export function parsePublicEnv(raw: Raw): PublicEnv {
@@ -57,6 +60,8 @@ export function parsePublicEnv(raw: Raw): PublicEnv {
     staticSite: e.NEXT_PUBLIC_STATIC_SITE === '1',
     defaultGymSlug: raw.NEXT_PUBLIC_GYM_SLUG?.toLowerCase() || null,
     demoGymSlug: raw.NEXT_PUBLIC_DEMO_GYM_SLUG?.trim().toLowerCase() || null,
+    contactEmail: raw.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || 'support@gympulse.app',
+    contactPhone: raw.NEXT_PUBLIC_CONTACT_PHONE?.replace(/[^\d+]/g, '') || null,
   };
 }
 
@@ -72,4 +77,6 @@ export const env = parsePublicEnv({
   NEXT_PUBLIC_STATIC_SITE: process.env.NEXT_PUBLIC_STATIC_SITE,
   NEXT_PUBLIC_GYM_SLUG: process.env.NEXT_PUBLIC_GYM_SLUG || undefined,
   NEXT_PUBLIC_DEMO_GYM_SLUG: process.env.NEXT_PUBLIC_DEMO_GYM_SLUG || undefined,
+  NEXT_PUBLIC_CONTACT_EMAIL: process.env.NEXT_PUBLIC_CONTACT_EMAIL || undefined,
+  NEXT_PUBLIC_CONTACT_PHONE: process.env.NEXT_PUBLIC_CONTACT_PHONE || undefined,
 });
